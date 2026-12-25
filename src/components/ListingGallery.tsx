@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { assetPath } from "@/lib/paths";
 
 interface GalleryItem {
   label: string;
@@ -24,7 +25,7 @@ export function ListingGallery({
     <div className="space-y-4">
       <div className="relative aspect-[4/5] w-full overflow-hidden border border-[#DFD8CB] bg-[#EFEAE0]">
         <img
-          src={active.url}
+          src={assetPath(active.url)}
           alt={`${brandName} ${title} — ${active.label}`}
           className="h-full w-full object-cover"
         />
@@ -51,7 +52,7 @@ export function ListingGallery({
                 }`}
               >
                 <img
-                  src={item.url}
+                  src={assetPath(item.url)}
                   alt={item.label}
                   className="h-full w-full object-cover"
                 />

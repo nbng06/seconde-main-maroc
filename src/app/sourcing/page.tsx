@@ -1,4 +1,5 @@
 import { SourcingForm } from "@/components/SourcingForm";
+import { assetPath } from "@/lib/paths";
 
 export const metadata = {
   title: "Sourcing sur mesure Europe — MIZĀN",
@@ -11,7 +12,7 @@ export default function SourcingPage() {
     <div>
       <section className="relative overflow-hidden border-b border-[#DFD8CB] bg-[#1C1917]">
         <img
-          src="/images/sourcing-europe.jpg"
+          src={assetPath("/images/sourcing-europe.jpg")}
           alt="Table de tailleur européen"
           className="h-64 w-full object-cover opacity-55 md:h-80"
         />

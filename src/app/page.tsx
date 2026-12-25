@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ShieldCheck, Layers, MessageCircle } from "lucide-react";
 import { DEMO_LISTINGS } from "@/data/demo-listings";
 import { ListingCard } from "@/components/ListingCard";
+import { assetPath } from "@/lib/paths";
 
 const TEXTURE_CARDS = [
   {
@@ -51,7 +52,7 @@ export default function HomePage() {
       <section className="relative border-b border-[#DFD8CB]">
         <div className="relative min-h-[72vh] w-full overflow-hidden bg-[#1C1917] md:min-h-[82vh]">
           <img
-            src="/images/hero-editorial.jpg"
+            src={assetPath("/images/hero-editorial.jpg")}
             alt="Manteau en cachemire camel, chemise en coton Oxford et mocassins en cuir à Casablanca"
             className="h-full w-full object-cover object-center opacity-90"
           />
@@ -178,7 +179,7 @@ export default function HomePage() {
               >
                 <div className="aspect-square overflow-hidden border border-[#C6BCAA] bg-[#FCFAF6]">
                   <img
-                    src={mat.image}
+                    src={assetPath(mat.image)}
                     alt={`Texture ${mat.name}`}
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
@@ -200,7 +201,7 @@ export default function HomePage() {
         <div className="grid overflow-hidden border border-[#DFD8CB] bg-[#FCFAF6] lg:grid-cols-2">
           <div className="relative min-h-[280px] lg:min-h-[420px]">
             <img
-              src="/images/sourcing-europe.jpg"
+              src={assetPath("/images/sourcing-europe.jpg")}
               alt="Atelier tailleur européen — service de sourcing sur mesure"
               className="h-full w-full object-cover"
             />

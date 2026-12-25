@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CONDITION_MAP, formatMad } from "@/lib/taxonomy";
+import { assetPath } from "@/lib/paths";
 import type { ListingRecord } from "@/lib/types";
 
 export function ListingCard({ listing }: { listing: ListingRecord }) {
@@ -12,7 +13,7 @@ export function ListingCard({ listing }: { listing: ListingRecord }) {
     >
       <div className="relative aspect-[4/5] w-full overflow-hidden border border-[#DFD8CB] bg-[#EFEAE0]">
         <img
-          src={listing.photo_front_url}
+          src={assetPath(listing.photo_front_url)}
           alt={`${listing.brand_name} — ${listing.title}`}
           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
         />
