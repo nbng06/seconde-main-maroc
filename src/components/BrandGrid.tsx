@@ -1,107 +1,66 @@
 import Link from "next/link";
 import { Reveal } from "@/components/MotionPrimitives";
 
-interface BrandTile {
-  slug: string;
-  name: string;
-  style: string;
-  subtitle?: string;
+interface BrandRow {
+  label: string;
+  brands: Array<{ slug: string; name: string; style: string }>;
 }
 
-const PRIZED_BRANDS: BrandTile[] = [
+const BRAND_ROWS: BrandRow[] = [
   {
-    slug: "ralph-lauren",
-    name: "POLO RALPH LAUREN",
-    style: "font-serif tracking-[0.14em] text-[15px] font-medium",
-    subtitle: "Maille & Oxford",
+    label: "Homme",
+    brands: [
+      { slug: "ralph-lauren", name: "Polo Ralph Lauren", style: "font-serif text-lg font-medium tracking-[0.04em]" },
+      { slug: "uniqlo", name: "UNIQLO", style: "font-sans text-lg font-semibold tracking-[0.18em]" },
+      { slug: "massimo-dutti", name: "Massimo Dutti", style: "font-serif text-xl font-normal tracking-[0.02em]" },
+      { slug: "levis", name: "Levi’s", style: "font-sans text-xl font-bold italic tracking-[-0.03em]" },
+    ],
   },
   {
-    slug: "levis",
-    name: "LEVI’S",
-    style: "font-sans font-bold tracking-[-0.04em] text-xl italic",
-    subtitle: "Denim brut",
+    label: "Femme",
+    brands: [
+      { slug: "max-mara", name: "Max Mara", style: "font-serif text-xl font-medium tracking-[0.06em]" },
+      { slug: "claudie-pierlot", name: "Claudie Pierlot", style: "font-serif text-lg tracking-[0.05em]" },
+      { slug: "maje", name: "maje", style: "font-sans text-xl lowercase tracking-[0.26em]" },
+      { slug: "ba-sh", name: "ba&sh", style: "font-serif text-xl italic tracking-[0.02em]" },
+    ],
   },
   {
-    slug: "burberry",
-    name: "BURBERRY",
-    style: "font-sans font-medium tracking-[0.26em] text-[14px]",
-    subtitle: "Trench & laine",
-  },
-  {
-    slug: "lacoste",
-    name: "LACOSTE",
-    style: "font-sans font-semibold tracking-[0.18em] text-[15px]",
-    subtitle: "Piqué coton",
-  },
-  {
-    slug: "boggi-milano",
-    name: "BOGGI",
-    style: "font-serif tracking-[0.28em] text-lg font-medium",
-    subtitle: "Milano",
-  },
-  {
-    slug: "barbour",
-    name: "Barbour",
-    style: "font-serif italic text-[26px] font-medium tracking-[-0.01em]",
-    subtitle: "Coton huilé",
-  },
-  {
-    slug: "hugo-boss",
-    name: "BOSS",
-    style: "font-sans font-semibold tracking-[0.28em] text-lg",
-    subtitle: "Tailoring",
-  },
-  {
-    slug: "massimo-dutti",
-    name: "Massimo Dutti",
-    style: "font-serif text-[21px] tracking-[0.04em] font-normal",
-    subtitle: "Cuir & lin",
-  },
-  {
-    slug: "max-mara",
-    name: "MaxMara",
-    style: "font-serif tracking-[0.08em] text-[22px] font-medium",
-    subtitle: "Cachemire",
-  },
-  {
-    slug: "sandro",
-    name: "sandro",
-    style: "font-sans lowercase tracking-[0.24em] text-lg font-medium",
-    subtitle: "Paris",
-  },
-  {
-    slug: "maje",
-    name: "maje",
-    style: "font-sans lowercase tracking-[0.28em] text-xl font-normal",
-    subtitle: "Paris",
-  },
-  {
-    slug: "sezane",
-    name: "SÉZANE",
-    style: "font-serif tracking-[0.2em] text-[17px] font-medium",
-    subtitle: "Maille & soie",
+    label: "Sport",
+    brands: [
+      { slug: "nike", name: "NIKE", style: "font-sans text-xl font-bold italic tracking-[0.06em]" },
+      { slug: "on", name: "On", style: "font-sans text-2xl font-semibold tracking-[-0.02em]" },
+      { slug: "under-armour", name: "Under Armour", style: "font-sans text-base font-semibold uppercase tracking-[0.14em]" },
+      { slug: "salomon", name: "SALOMON", style: "font-sans text-lg font-semibold tracking-[0.2em]" },
+    ],
   },
 ];
 
 export function BrandGrid() {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-      {PRIZED_BRANDS.map((brand, i) => (
-        <Reveal key={brand.slug} delay={i * 0.03} y={14}>
-          <Link
-            href={`/catalogue?brand=${brand.slug}`}
-            className="group flex h-28 flex-col items-center justify-center rounded-xl border border-[#E5E2DC] bg-white px-4 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[#111110]"
-          >
-            <span className={`text-[#111110] leading-none ${brand.style}`}>
-              {brand.name}
-            </span>
-            {brand.subtitle && (
-              <span className="mt-2 text-[10px] uppercase tracking-[0.16em] text-[#66635E] transition-colors group-hover:text-[#111110]">
-                {brand.subtitle}
-              </span>
-            )}
-          </Link>
-        </Reveal>
+    <div className="space-y-8">
+      {BRAND_ROWS.map((row, rowIndex) => (
+        <div key={row.label}>
+          <p className="mb-3 text-xs font-medium text-[#66635E]">{row.label}</p>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {row.brands.map((brand, i) => (
+              <Reveal
+                key={brand.slug}
+                delay={rowIndex * 0.05 + i * 0.03}
+                y={12}
+              >
+                <Link
+                  href={`/catalogue?brand=${brand.slug}`}
+                  className="flex h-24 items-center justify-center rounded-xl border border-[#E5E2DC] bg-white px-4 text-center text-[#111110] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#111110]"
+                >
+                  <span className={`leading-none ${brand.style}`}>
+                    {brand.name}
+                  </span>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+        </div>
       ))}
     </div>
   );

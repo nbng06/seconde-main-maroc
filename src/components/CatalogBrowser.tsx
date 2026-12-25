@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
 import {
   ALL_CITIES_MOROCCO,
+  COLORS,
   CONDITIONS,
   DEPARTMENTS,
   FEATURED_BRANDS,
@@ -35,6 +36,7 @@ export function CatalogBrowser() {
   const [category, setCategory] = useState("");
   const [brand, setBrand] = useState(initialBrand);
   const [material, setMaterial] = useState(initialMat);
+  const [color, setColor] = useState("");
   const [condition, setCondition] = useState("");
   const [size, setSize] = useState("");
   const [city, setCity] = useState("");
@@ -81,6 +83,12 @@ export function CatalogBrowser() {
       if (category && item.category_slug !== category) return false;
       if (brand && item.brand_slug !== brand) return false;
       if (material && item.primary_material_slug !== material) return false;
+      if (color) {
+        const target = color.toLowerCase();
+        const itemColor = (item.color || "").toLowerCase();
+        const tokens = target.split("/").map((t) => t.trim());
+        if (!tokens.some((t) => itemColor.includes(t))) return false;
+      }
       if (condition && item.condition !== condition) return false;
       if (size && item.size_label !== size) return false;
       if (city && isCityOpen(city) && item.city !== city) return false;
@@ -97,11 +105,13 @@ export function CatalogBrowser() {
     return [...list].sort(
       (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     );
-  }, [query, department, category, brand, material, condition, size, city, maxPrice, sort]);
+  }, [query, department, category, brand, material, color, condition, size, city, maxPrice, sort]);
 
   const activeFilterCount = [
     category,
     brand,
+    material,
+    color,
     condition,
     size,
     city,
@@ -116,6 +126,7 @@ export function CatalogBrowser() {
     setCategory("");
     setBrand("");
     setMaterial("");
+    setColor("");
     setCondition("");
     setSize("");
     setCity("");
@@ -125,8 +136,8 @@ export function CatalogBrowser() {
 
   return (
     <div className="mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-12">
-      {/* En-tête épuré */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      {/* En-tête */}
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-serif text-4xl text-[#111110] md:text-5xl">
             Catalogue
@@ -137,17 +148,56 @@ export function CatalogBrowser() {
               : `${filtered.length} pièce${filtered.length > 1 ? "s" : ""} disponible${filtered.length > 1 ? "s" : ""}`}
           </p>
         </div>
+        {(query || department || activeFilterCount > 0) && (
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="inline-flex items-center gap-1.5 self-start text-xs text-[#66635E] hover:text-[#111110] sm:self-auto"
+          >
+            <RotateCcw className="h-3 w-3" />
+            Tout effacer
+          </button>
+        )}
+      </div>
 
-        {/* Recherche locale + tri */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-2 rounded-full border border-[#E5E2DC] bg-white px-3.5 py-2 focus-within:border-[#111110]">
-            <Search className="h-3.5 w-3.5 text-[#66635E]" />
+      {/* Ligne unique alignée : Catégories + Recherche + Tri + Filtres */}
+      <div className="mt-6 flex flex-col gap-3 border-y border-[#E5E2DC] py-3.5 lg:flex-row lg:items-center lg:justify-between">
+        {/* Rayons alignés */}
+        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
+          {[
+            { value: "", label: "Tout" },
+            { value: "femme", label: "Femme" },
+            { value: "homme", label: "Homme" },
+            { value: "enfants", label: "Enfants" },
+          ].map((d) => (
+            <button
+              key={d.label}
+              type="button"
+              onClick={() => {
+                setDepartment(d.value);
+                setCategory("");
+              }}
+              className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium transition-colors ${
+                department === d.value
+                  ? "bg-[#111110] text-[#FAF9F6]"
+                  : "border border-[#E5E2DC] bg-white text-[#66635E] hover:border-[#111110] hover:text-[#111110]"
+              }`}
+            >
+              {d.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Recherche + Tri + Filtres */}
+        <div className="flex flex-wrap items-center gap-2.5 lg:flex-nowrap">
+          <div className="flex flex-1 items-center gap-2 rounded-full border border-[#E5E2DC] bg-white px-3.5 py-2 focus-within:border-[#111110] lg:w-60 lg:flex-none">
+            <Search className="h-3.5 w-3.5 shrink-0 text-[#66635E]" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Marque, modèle, couleur…"
-              className="w-40 bg-transparent text-xs text-[#111110] placeholder:text-[#66635E] focus:outline-none sm:w-52"
+              placeholder="Marque, modèle…"
+              className="w-full bg-transparent text-xs text-[#111110] placeholder:text-[#66635E] focus:outline-none"
             />
           </div>
 
@@ -165,7 +215,7 @@ export function CatalogBrowser() {
           <button
             type="button"
             onClick={() => setFiltersOpen((v) => !v)}
-            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition-colors ${
+            className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition-colors ${
               filtersOpen || activeFilterCount > 0
                 ? "border-[#111110] bg-[#111110] text-[#FAF9F6]"
                 : "border-[#E5E2DC] bg-white text-[#111110] hover:border-[#111110]"
@@ -177,66 +227,7 @@ export function CatalogBrowser() {
         </div>
       </div>
 
-      {/* Chips rapides façon Vinted */}
-      <div className="no-scrollbar mt-5 flex items-center gap-2 overflow-x-auto pb-1">
-        {[
-          { value: "", label: "Tout" },
-          { value: "femme", label: "Femme" },
-          { value: "homme", label: "Homme" },
-          { value: "enfants", label: "Enfants" },
-        ].map((d) => (
-          <button
-            key={d.label}
-            type="button"
-            onClick={() => {
-              setDepartment(d.value);
-              setCategory("");
-            }}
-            className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
-              department === d.value
-                ? "bg-[#111110] text-[#FAF9F6]"
-                : "border border-[#E5E2DC] bg-white text-[#66635E] hover:border-[#111110] hover:text-[#111110]"
-            }`}
-          >
-            {d.label}
-          </button>
-        ))}
-
-        <span className="mx-1 h-4 w-px shrink-0 bg-[#E5E2DC]" />
-
-        {NOBLE_MATERIALS.filter((m) =>
-          ["cachemire", "coton", "cuir", "daim", "flanelle", "laine", "lin"].includes(m.slug)
-        ).map((m) => {
-          const active = material === m.slug;
-          return (
-            <button
-              key={m.slug}
-              type="button"
-              onClick={() => setMaterial(active ? "" : m.slug)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs transition-colors ${
-                active
-                  ? "bg-[#7A5C3E] text-[#FAF9F6]"
-                  : "border border-[#E5E2DC] bg-white text-[#66635E] hover:border-[#111110] hover:text-[#111110]"
-              }`}
-            >
-              {m.name}
-            </button>
-          );
-        })}
-
-        {(query || department || material || activeFilterCount > 0) && (
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs text-[#66635E] hover:text-[#111110]"
-          >
-            <RotateCcw className="h-3 w-3" />
-            Effacer
-          </button>
-        )}
-      </div>
-
-      {/* Panneau de filtres avancés animé */}
+      {/* Panneau de filtres avancés (incluant Couleur) */}
       <AnimatePresence>
         {filtersOpen && (
           <motion.section
@@ -261,7 +252,7 @@ export function CatalogBrowser() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                   <label htmlFor="filter-category" className="field-label">
                     Catégorie
@@ -336,6 +327,25 @@ export function CatalogBrowser() {
                 </div>
 
                 <div>
+                  <label htmlFor="filter-color" className="field-label">
+                    Couleur
+                  </label>
+                  <select
+                    id="filter-color"
+                    value={color}
+                    onChange={(e) => setColor(e.target.value)}
+                    className="field-input"
+                  >
+                    <option value="">Toutes les couleurs</option>
+                    {COLORS.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
                   <label htmlFor="filter-size" className="field-label">
                     Taille
                   </label>
@@ -383,8 +393,8 @@ export function CatalogBrowser() {
                     onChange={(e) => setCity(e.target.value)}
                     className="field-input"
                   >
-                    <option value="">Casablanca &amp; Rabat</option>
-                    <optgroup label="Ouvertes">
+                    <option value="">Toutes les villes</option>
+                    <optgroup label="Disponibles">
                       {OPEN_CITIES.map((c) => (
                         <option key={c} value={c}>
                           {c}

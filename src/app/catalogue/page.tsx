@@ -4,7 +4,7 @@ import { CatalogBrowser } from "@/components/CatalogBrowser";
 export const metadata = {
   title: "Catalogue — Sahla",
   description:
-    "Explorez les pièces de marque originales en cachemire, coton, cuir, daim, flanelle, laine et lin à Casablanca et Rabat.",
+    "Explorez les pièces de marque en cachemire, coton, cuir, daim, flanelle, laine et lin au Maroc.",
 };
 
 export default function CataloguePage() {

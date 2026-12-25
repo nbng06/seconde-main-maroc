@@ -1,77 +1,63 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { MessageCircle, CheckCircle2, AlertCircle } from "lucide-react";
-import {
-  ALL_CITIES_MOROCCO,
-  FEATURED_BRANDS,
-  NOBLE_MATERIALS,
-} from "@/lib/taxonomy";
-import { buildSourcingWhatsAppUrl } from "@/lib/whatsapp";
+import { MessageCircle, CheckCircle2 } from "lucide-react";
+import { ALL_CITIES_MOROCCO } from "@/lib/taxonomy";
 import { getSupabaseClient } from "@/lib/supabase/client";
 
-export function SourcingForm() {
-  const [fullName, setFullName] = useState("");
-  const [whatsappNumber, setWhatsappNumber] = useState("");
-  const [city, setCity] = useState("Casablanca");
-  const [department, setDepartment] = useState<"homme" | "femme">("homme");
-  const [brandName, setBrandName] = useState("Boggi Milano");
-  const [pieceDescription, setPieceDescription] = useState("");
-  const [materialSlug, setMaterialSlug] = useState("laine");
-  const [sizeLabel, setSizeLabel] = useState("");
-  const [budgetMad, setBudgetMad] = useState("1500");
-  const [notes, setNotes] = useState("");
+const DEFAULT_WHATSAPP =
+  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/[^0-9]/g, "") ||
+  "212600000000";
 
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+export function SourcingForm() {
+  const [name, setName] = useState("");
+  const [city, setCity] = useState("Casablanca");
+  const [request, setRequest] = useState("");
+  const [measurements, setMeasurements] = useState("");
+  const [budget, setBudget] = useState("");
   const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    setError(null);
-
-    const budget = Number(budgetMad);
-    if (!Number.isFinite(budget) || budget < 500) {
-      setError("Le budget minimum pour le sourcing sur mesure Europe est de 500 MAD.");
-      return;
-    }
-
     setSubmitting(true);
-    try {
-      const matName =
-        NOBLE_MATERIALS.find((m) => m.slug === materialSlug)?.name ?? materialSlug;
 
+    try {
       const supabase = getSupabaseClient();
       if (supabase) {
+        const numericBudget = Number(budget.replace(/[^0-9]/g, "")) || 500;
         await supabase.from("sourcing_requests").insert({
-          full_name: fullName.trim(),
-          whatsapp_number: whatsappNumber.trim(),
+          full_name: name.trim(),
+          whatsapp_number: "via_whatsapp",
           city,
-          department,
-          brand_name: brandName.trim(),
-          piece_description: pieceDescription.trim(),
-          material_slug: materialSlug,
-          size_label: sizeLabel.trim(),
-          budget_mad: budget,
-          notes: notes.trim() || null,
+          department: "homme",
+          brand_name: "Demande libre",
+          piece_description: request.trim(),
+          material_slug: "non_precise",
+          size_label: measurements.trim() || "À préciser",
+          budget_mad: Math.max(500, numericBudget),
         });
       }
 
-      const url = buildSourcingWhatsAppUrl({
-        fullName: fullName.trim(),
-        city,
-        department,
-        brandName: brandName.trim(),
-        pieceDescription: pieceDescription.trim(),
-        material: matName,
-        sizeLabel: sizeLabel.trim(),
-        budgetMad: budget,
-        notes,
-      });
+      const lines = [
+        `Bonjour Sahla,`,
+        `Je m’appelle ${name.trim()} (${city}).`,
+        ``,
+        `Voici ce que je recherche :`,
+        request.trim(),
+      ];
+      if (measurements.trim()) {
+        lines.push(``, `Taille / pointure / mesures : ${measurements.trim()}`);
+      }
+      if (budget.trim()) {
+        lines.push(`Budget indicatif : ${budget.trim()}`);
+      }
+
+      const url = `https://wa.me/${DEFAULT_WHATSAPP}?text=${encodeURIComponent(
+        lines.join("\n")
+      )}`;
       setWhatsappUrl(url);
       window.open(url, "_blank", "noopener,noreferrer");
-    } catch {
-      setError("Impossible d’enregistrer votre demande. Réessayez dans un instant.");
     } finally {
       setSubmitting(false);
     }
@@ -80,42 +66,27 @@ export function SourcingForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="border border-[#DFD8CB] bg-[#FCFAF6] p-6 md:p-10"
+      className="rounded-2xl border border-[#E5E2DC] bg-white p-6 md:p-8"
     >
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="sourcing-name" className="field-label">
-            Nom complet
+            Prénom
           </label>
           <input
             id="sourcing-name"
             type="text"
             required
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            placeholder="Ex. Youssef Bennani"
-            className="field-input"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="sourcing-phone" className="field-label">
-            Votre numéro WhatsApp
-          </label>
-          <input
-            id="sourcing-phone"
-            type="tel"
-            required
-            value={whatsappNumber}
-            onChange={(e) => setWhatsappNumber(e.target.value)}
-            placeholder="Ex. +212 6 00 00 00 00"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Ex. Youssef"
             className="field-input"
           />
         </div>
 
         <div>
           <label htmlFor="sourcing-city" className="field-label">
-            Ville au Maroc
+            Ville
           </label>
           <select
             id="sourcing-city"
@@ -131,154 +102,75 @@ export function SourcingForm() {
           </select>
         </div>
 
-        <div>
-          <label htmlFor="sourcing-dept" className="field-label">
-            Rayon
+        <div className="sm:col-span-2">
+          <label htmlFor="sourcing-request" className="field-label">
+            Votre recherche (marque, modèle, matière, couleur…)
           </label>
-          <select
-            id="sourcing-dept"
-            value={department}
-            onChange={(e) => setDepartment(e.target.value as "homme" | "femme")}
-            className="field-input"
-          >
-            <option value="homme">Homme</option>
-            <option value="femme">Femme</option>
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="sourcing-brand" className="field-label">
-            Marque souhaitée
-          </label>
-          <input
-            id="sourcing-brand"
-            list="brands-suggestions"
-            type="text"
+          <textarea
+            id="sourcing-request"
             required
-            value={brandName}
-            onChange={(e) => setBrandName(e.target.value)}
-            placeholder="Ex. Max Mara, Loro Piana, Ralph Lauren"
-            className="field-input"
-          />
-          <datalist id="brands-suggestions">
-            {FEATURED_BRANDS.map((b) => (
-              <option key={b.slug} value={b.name} />
-            ))}
-          </datalist>
-        </div>
-
-        <div>
-          <label htmlFor="sourcing-material" className="field-label">
-            Matière souhaitée
-          </label>
-          <select
-            id="sourcing-material"
-            value={materialSlug}
-            onChange={(e) => setMaterialSlug(e.target.value)}
-            className="field-input"
-          >
-            {NOBLE_MATERIALS.map((m) => (
-              <option key={m.slug} value={m.slug}>
-                {m.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="sourcing-piece" className="field-label">
-            Pièce recherchée
-          </label>
-          <input
-            id="sourcing-piece"
-            type="text"
-            required
-            value={pieceDescription}
-            onChange={(e) => setPieceDescription(e.target.value)}
-            placeholder="Ex. Blazer croisé bleu marine"
+            rows={4}
+            value={request}
+            onChange={(e) => setRequest(e.target.value)}
+            placeholder="Ex. Chemise Polo Ralph Lauren en coton Oxford, coupe Custom Fit, blanche avec le logo multicolore, en taille M."
             className="field-input"
           />
         </div>
 
         <div>
           <label htmlFor="sourcing-size" className="field-label">
-            Taille exacte
+            Taille, pointure ou mesures
           </label>
           <input
             id="sourcing-size"
             type="text"
             required
-            value={sizeLabel}
-            onChange={(e) => setSizeLabel(e.target.value)}
-            placeholder="Ex. 50 / L / 42 EU"
+            value={measurements}
+            onChange={(e) => setMeasurements(e.target.value)}
+            placeholder="Ex. M · Épaules 45 cm · Longueur 75 cm"
             className="field-input"
           />
         </div>
 
-        <div className="sm:col-span-2">
+        <div>
           <label htmlFor="sourcing-budget" className="field-label">
-            Budget maximum (MAD — minimum 500 MAD)
+            Budget indicatif
           </label>
           <input
             id="sourcing-budget"
-            type="number"
-            required
-            min={500}
-            step={50}
-            value={budgetMad}
-            onChange={(e) => setBudgetMad(e.target.value)}
-            className="field-input"
-          />
-        </div>
-
-        <div className="sm:col-span-2">
-          <label htmlFor="sourcing-notes" className="field-label">
-            Précisions (coupe, teinte, mesures, urgence)
-          </label>
-          <textarea
-            id="sourcing-notes"
-            rows={3}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Ex. Revers larges, boutons corne, longueur veste 74 cm max…"
+            type="text"
+            value={budget}
+            onChange={(e) => setBudget(e.target.value)}
+            placeholder="Ex. 500 MAD ou 50 €"
             className="field-input"
           />
         </div>
       </div>
 
-      {error && (
-        <div className="mt-5 flex items-center gap-2 border border-[#8B2635]/40 bg-[#FDF3F4] px-4 py-3 text-sm text-[#8B2635]">
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
       {whatsappUrl && (
-        <div className="mt-5 flex flex-col gap-3 border border-[#4A5240]/40 bg-[#EFEAE0] px-4 py-4 text-sm text-[#1C1917] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-5 flex flex-col gap-3 rounded-xl border border-[#E5E2DC] bg-[#F2F0EB] px-4 py-3 text-xs text-[#111110] sm:flex-row sm:items-center sm:justify-between">
           <span className="inline-flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#4A5240]" />
-            Demande enregistrée. Si WhatsApp ne s’est pas ouvert, cliquez ici :
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            Message prêt. Si WhatsApp ne s’est pas ouvert :
           </span>
           <a
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-secondary shrink-0 px-4 py-2 text-[10px]"
+            className="btn-secondary px-4 py-1.5 text-xs"
           >
             Ouvrir WhatsApp
           </a>
         </div>
       )}
 
-      <div className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-[#DFD8CB] pt-6 sm:flex-row sm:items-center">
-        <p className="text-xs text-[#655D54]">
-          Budget minimum 500 MAD · Réponse sous 24h via WhatsApp.
+      <div className="mt-6 flex flex-col items-start justify-between gap-4 border-t border-[#E5E2DC] pt-6 sm:flex-row sm:items-center">
+        <p className="text-xs text-[#66635E]">
+          La suite de la recherche se passe directement sur WhatsApp.
         </p>
         <button type="submit" disabled={submitting} className="btn-primary w-full sm:w-auto">
           <MessageCircle className="h-4 w-4" strokeWidth={1.6} />
-          {submitting
-            ? "Enregistrement…"
-            : "Envoyer ma recherche sur WhatsApp"}
+          {submitting ? "Ouverture…" : "Envoyer sur WhatsApp"}
         </button>
       </div>
     </form>

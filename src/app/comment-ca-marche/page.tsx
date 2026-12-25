@@ -5,27 +5,27 @@ import { Reveal } from "@/components/MotionPrimitives";
 export const metadata = {
   title: "Comment ça marche — Sahla",
   description:
-    "Acheter, vendre et demander un sourcing sur mesure sur Sahla. Simple, direct, et sans fausse promesse.",
+    "Acheter, vendre et confier une recherche sur mesure sur Sahla.",
 };
 
 const SELL_STEPS = [
   {
     icon: Camera,
     number: "1",
-    title: "Photographie avec preuve",
-    body: "Prends trois photos nettes : la pièce de face, l’étiquette de marque/taille et l’étiquette de composition. Sans ces trois photos, l’annonce ne peut pas être publiée.",
+    title: "Prenez trois photos",
+    body: "L’article de face, l’étiquette de marque et l’étiquette de composition. Ces trois photos sont demandées sur chaque annonce.",
   },
   {
     icon: Tag,
     number: "2",
-    title: "Fixe ton prix en dirhams",
-    body: "Décris honnêtement l’état et indique les mesures si possible. Pas de publicité ni de frais cachés au lancement.",
+    title: "Fixez votre prix",
+    body: "Décrivez l’état avec précision et ajoutez les mesures si possible pour faciliter la décision de l’acheteur.",
   },
   {
     icon: MessageCircle,
     number: "3",
-    title: "Échange en direct",
-    body: "Un acheteur de Casablanca ou Rabat te contacte sur WhatsApp avec le lien de l’annonce. Vous vous organisez ensemble pour la remise en main propre.",
+    title: "Échangez en direct",
+    body: "Un acheteur intéressé vous contacte sur WhatsApp avec le lien de votre annonce pour convenir de la suite.",
   },
 ];
 
@@ -33,20 +33,20 @@ const BUY_STEPS = [
   {
     icon: Search,
     number: "1",
-    title: "Trouve ce que tu cherches",
-    body: "Filtre par rayon (Femme, Homme, Enfants), par marque, par matière, par taille ou par budget en dirhams.",
+    title: "Filtrez selon vos envies",
+    body: "Parcourez par rayon (Femme, Homme, Enfants), par marque, par matière, par couleur, par taille ou par budget.",
   },
   {
     icon: ShieldCheck,
     number: "2",
-    title: "Vérifie les étiquettes",
-    body: "Chaque fiche affiche la marque et la composition en photo pour éviter les mauvaises surprises et les matières trompeuses.",
+    title: "Consultez les détails",
+    body: "Chaque fiche réunit les photos de l’article et de ses étiquettes ainsi que les informations utiles avant d’écrire.",
   },
   {
     icon: MessageCircle,
     number: "3",
-    title: "Écris au vendeur",
-    body: "Un clic ouvre WhatsApp avec le message déjà prêt. Pose tes questions et conviens du lieu de rencontre à Casablanca ou Rabat.",
+    title: "Contactez le vendeur",
+    body: "Un clic ouvre WhatsApp avec le message déjà prêt pour poser vos questions et organiser la remise.",
   },
 ];
 
@@ -57,15 +57,14 @@ export default function CommentCaMarchePage() {
       <section className="border-b border-[#E5E2DC] bg-[#F2F0EB]/65">
         <div className="mx-auto max-w-5xl px-5 py-16 md:px-8 md:py-24">
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#66635E]">
-            Sahla · Guide simple
+            Sahla
           </p>
           <h1 className="mt-3 max-w-3xl font-serif text-4xl font-normal leading-tight text-[#111110] md:text-6xl">
             Comment ça marche
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#66635E] md:text-base">
-            On a voulu faire simple, propre et transparent. Pas de bazar, pas de
-            publicité : juste des vêtements de marque authentiques entre gens
-            sérieux au Maroc.
+            Achetez, vendez ou confiez-nous la recherche d’une pièce précise.
+            Tout est pensé pour rester simple et direct.
           </p>
         </div>
       </section>
@@ -74,7 +73,7 @@ export default function CommentCaMarchePage() {
       <section className="mx-auto max-w-5xl px-5 py-16 md:px-8 md:py-20">
         <Reveal>
           <h2 className="font-serif text-3xl text-[#111110] md:text-4xl">
-            Vendre, simplement
+            Vendre
           </h2>
           <div className="mt-8 grid gap-6 md:grid-cols-3">
             {SELL_STEPS.map((step) => (
@@ -111,7 +110,7 @@ export default function CommentCaMarchePage() {
         <div className="mx-auto max-w-5xl px-5 py-16 md:px-8 md:py-20">
           <Reveal>
             <h2 className="font-serif text-3xl text-[#111110] md:text-4xl">
-              Acheter sans stress
+              Acheter
             </h2>
             <div className="mt-8 grid gap-6 md:grid-cols-3">
               {BUY_STEPS.map((step) => (
@@ -143,24 +142,24 @@ export default function CommentCaMarchePage() {
         </div>
       </section>
 
-      {/* Sourcing sur demande */}
+      {/* Sourcing */}
       <section className="mx-auto max-w-5xl px-5 py-16 md:px-8 md:py-20">
         <Reveal>
           <div className="rounded-2xl border border-[#E5E2DC] bg-white p-8 md:p-12">
             <p className="text-xs text-[#66635E]">Sur demande</p>
             <h2 className="mt-2 font-serif text-3xl text-[#111110] md:text-4xl">
-              Le sourcing sur mesure
+              Le sourcing depuis l’Europe
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#66635E]">
-              Tu cherches une marque, une matière ou une taille précise qui n’est
-              pas encore dans le catalogue ? Envoie ta demande via le formulaire
-              (marque, pièce, taille, budget). On fait des recherches pour toi et
-              on revient vers toi sur WhatsApp uniquement si on a une piste
-              sérieuse.
+              Si vous cherchez une pièce rare ou précise qui n’apparaît pas dans
+              le catalogue, nous pouvons la rechercher en Europe à des tarifs
+              avantageux. Décrivez simplement le modèle, la matière, la couleur,
+              vos mesures ou pointure, et nous poursuivons la recherche avec
+              vous sur WhatsApp.
             </p>
             <div className="mt-6">
               <Link href="/sourcing" className="btn-primary">
-                Faire une demande de sourcing
+                Prêt à nous confier une envie ?
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -168,42 +167,42 @@ export default function CommentCaMarchePage() {
         </Reveal>
       </section>
 
-      {/* Honnêteté & transparence */}
+      {/* Transparence */}
       <section className="border-t border-[#E5E2DC] bg-[#F2F0EB]/45">
         <div className="mx-auto max-w-5xl px-5 py-16 md:px-8 md:py-20">
           <Reveal>
             <h2 className="font-serif text-3xl text-[#111110] md:text-4xl">
-              Ce qu’on garantit (et ce qu’on ne fait pas encore)
+              Bon à savoir
             </h2>
             <div className="mt-8 grid gap-6 md:grid-cols-2">
               <div className="rounded-2xl border border-[#E5E2DC] bg-white p-6">
                 <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#111110]">
-                  Aujourd’hui sur Sahla
+                  Disponible aujourd’hui
                 </p>
                 <ul className="mt-4 space-y-3 text-sm text-[#66635E]">
                   <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#111110]" />
-                    <span>Zéro publicité et une interface claire.</span>
+                    <span>3 photos obligatoires dont les étiquettes de marque et de composition.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#111110]" />
-                    <span>3 photos obligatoires dont la marque et la composition.</span>
+                    <span>Filtres par rayon, marque, matière, couleur, taille et budget.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#111110]" />
-                    <span>Contact direct entre acheteur et vendeur via WhatsApp.</span>
+                    <span>Échange direct entre acheteur et vendeur via WhatsApp.</span>
                   </li>
                 </ul>
               </div>
 
               <div className="rounded-2xl border border-[#E5E2DC] bg-white p-6">
                 <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#66635E]">
-                  Pas encore disponible au lancement
+                  En cours de déploiement
                 </p>
                 <ul className="mt-4 space-y-3 text-sm text-[#66635E]">
-                  <li>• Paiement en ligne intégré ni séquestre bancaire.</li>
-                  <li>• Expédition automatique dans tout le Maroc (remise en main propre à Casablanca et Rabat).</li>
-                  <li>• Authentification physique en laboratoire : la vérification repose sur les photos d’étiquettes et le contrôle en main propre avant paiement.</li>
+                  <li>• Paiement en ligne intégré.</li>
+                  <li>• Solution de livraison nationale automatisée.</li>
+                  <li>• Extension progressive à l’ensemble des villes du Maroc.</li>
                 </ul>
               </div>
             </div>

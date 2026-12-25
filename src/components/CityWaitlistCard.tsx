@@ -50,9 +50,8 @@ export function CityWaitlistCard({ city }: { city: string }) {
             Bientôt disponible à {city}
           </h3>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#655D54]">
-            La plateforme est actuellement ouverte à Casablanca et Rabat afin de
-            garantir le contrôle qualité. Laissez votre WhatsApp pour être averti
-            dès l’ouverture à {city}.
+            Nous ouvrons progressivement les villes du Maroc. Laissez votre
+            numéro WhatsApp pour être averti dès l’ouverture à {city}.
           </p>
 
           {submitted ? (

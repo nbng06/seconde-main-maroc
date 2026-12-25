@@ -11,7 +11,7 @@ export default function DeposerPage() {
     <div className="mx-auto max-w-5xl px-5 py-10 md:px-8 md:py-14">
       <div className="border-b border-[#DFD8CB] pb-6">
         <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#8C6D46]">
-          Vendeurs Casablanca &amp; Rabat
+          Vendre sur Sahla
         </p>
         <h1 className="mt-2 font-serif text-4xl text-[#1C1917] md:text-5xl">
           Déposer une pièce

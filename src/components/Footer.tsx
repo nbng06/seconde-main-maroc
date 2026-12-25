@@ -12,8 +12,8 @@ export function Footer() {
             Sahla
           </Link>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#66635E]">
-            Des vêtements de marque originaux et de belles matières, vendus sans
-            pub entre particuliers à Casablanca et Rabat.
+            La seconde main de marque au Maroc. Achetez, vendez et trouvez des
+            pièces rares sélectionnées avec soin.
           </p>
         </div>
 
@@ -44,12 +44,18 @@ export function Footer() {
         </div>
 
         <div>
-          <p className="text-xs font-medium text-[#111110]">Villes</p>
+          <p className="text-xs font-medium text-[#111110]">Aide</p>
           <ul className="mt-3 space-y-2 text-sm text-[#66635E]">
-            <li className="text-[#111110]">Casablanca</li>
-            <li className="text-[#111110]">Rabat</li>
-            <li>Marrakech · Bientôt</li>
-            <li>Tanger · Bientôt</li>
+            <li>
+              <Link href="/comment-ca-marche" className="hover:text-[#111110]">
+                Guide achat &amp; vente
+              </Link>
+            </li>
+            <li>
+              <Link href="/connexion" className="hover:text-[#111110]">
+                Connexion / Inscription
+              </Link>
+            </li>
           </ul>
         </div>
       </div>
@@ -57,7 +63,7 @@ export function Footer() {
       <div className="border-t border-[#E5E2DC]">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-5 py-5 text-xs text-[#66635E] sm:flex-row sm:items-center md:px-8">
           <span>© 2026 Sahla</span>
-          <span>Zéro publicité · Échanges directs sur WhatsApp</span>
+          <span>Maroc</span>
         </div>
       </div>
     </footer>

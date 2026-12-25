@@ -44,7 +44,7 @@ export function HeroShowcase() {
       ref={containerRef}
       className="relative overflow-hidden border-b border-[#E5E2DC] bg-[#111110]"
     >
-      <div className="relative min-h-[78vh] w-full md:min-h-[85vh]">
+      <div className="relative h-[calc(100svh-4rem)] min-h-[540px] w-full">
         <motion.div
           style={{ y: imageY, scale: imageScale }}
           className="absolute inset-0"
@@ -63,20 +63,12 @@ export function HeroShowcase() {
           </AnimatePresence>
         </motion.div>
 
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111110]/85 via-[#111110]/30 to-[#111110]/15" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111110]/82 via-[#111110]/25 to-[#111110]/10" />
 
-        <div className="relative z-10 mx-auto flex min-h-[78vh] max-w-7xl flex-col justify-end px-5 pb-12 pt-28 md:min-h-[85vh] md:px-8 md:pb-16">
+        <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-end px-5 pb-12 pt-16 md:px-8 md:pb-16">
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, ease: EDITORIAL_EASE }}
-                className="mb-4 text-xs font-medium tracking-[0.16em] text-[#FAF9F6]/80 uppercase"
-              >
-                Maroc · Vêtements originaux uniquement
-              </motion.p>
-              <h1 className="font-serif text-[clamp(3rem,7.2vw,5.8rem)] font-normal leading-[0.98] tracking-[-0.02em] text-[#FAF9F6]">
+              <h1 className="font-serif text-[clamp(3.1rem,8vw,6.2rem)] font-normal leading-[0.96] tracking-[-0.025em] text-[#FAF9F6]">
                 <MaskedLine delay={0.04}>Seconde main,</MaskedLine>
                 <MaskedLine delay={0.14} className="italic">
                   seconde vie.
@@ -85,18 +77,17 @@ export function HeroShowcase() {
               <motion.p
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.32, ease: EDITORIAL_EASE }}
-                className="mt-5 max-w-lg text-sm leading-relaxed text-[#FAF9F6]/88 md:text-[15px]"
+                transition={{ duration: 0.7, delay: 0.3, ease: EDITORIAL_EASE }}
+                className="mt-5 max-w-md text-sm leading-relaxed text-[#FAF9F6]/88 md:text-base"
               >
-                De vraies marques, de vraies matières, sans pub ni faux. Chaque
-                pièce est publiée avec son étiquette de marque et son étiquette
-                de composition en photo.
+                Les grandes pièces méritent de durer. Achetez et vendez des
+                vêtements de marque sélectionnés avec soin.
               </motion.p>
 
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.44, ease: EDITORIAL_EASE }}
+                transition={{ duration: 0.7, delay: 0.42, ease: EDITORIAL_EASE }}
                 className="mt-8 flex flex-wrap items-center gap-3"
               >
                 <Link
@@ -115,7 +106,6 @@ export function HeroShowcase() {
               </motion.div>
             </div>
 
-            {/* Sélecteur d'ambiance discret esprit ORLA */}
             <div className="flex items-center gap-2">
               {SCENES.map((scene, i) => {
                 const isSelected = i === active;
