@@ -157,6 +157,7 @@ create table if not exists public.listings (
   description text not null check (char_length(trim(description)) >= 15),
   condition public.item_condition not null,
   size_label text not null check (char_length(trim(size_label)) > 0),
+  measurements text,
   color text,
   composition_percentage smallint check (composition_percentage between 1 and 100),
 
@@ -241,6 +242,67 @@ create policy "listings_update_own"
 create policy "listings_delete_own"
   on public.listings for delete
   using (auth.uid() = seller_id);
+
+-- ----------------------------------------------------------------------------
+-- Table : city_waitlist (liste d'attente hors Casablanca / Rabat)
+-- ----------------------------------------------------------------------------
+
+create table if not exists public.city_waitlist (
+  id uuid primary key default gen_random_uuid(),
+  city text not null check (char_length(trim(city)) > 0),
+  whatsapp_number text not null check (char_length(trim(whatsapp_number)) >= 8),
+  email text,
+  created_at timestamptz not null default timezone('utc', now()),
+  unique (city, whatsapp_number)
+);
+
+create index if not exists idx_city_waitlist_city on public.city_waitlist (city);
+
+alter table public.city_waitlist enable row level security;
+
+create policy "city_waitlist_public_insert"
+  on public.city_waitlist for insert
+  with check (true);
+
+-- ----------------------------------------------------------------------------
+-- Table : sourcing_requests (demandes sur mesure Europe, budget >= 500 MAD)
+-- ----------------------------------------------------------------------------
+
+create table if not exists public.sourcing_requests (
+  id uuid primary key default gen_random_uuid(),
+  requester_id uuid references public.profiles (id) on delete set null,
+  full_name text not null check (char_length(trim(full_name)) >= 2),
+  whatsapp_number text not null check (char_length(trim(whatsapp_number)) >= 8),
+  city text not null check (char_length(trim(city)) > 0),
+  department public.department_type not null default 'homme',
+  brand_name text not null check (char_length(trim(brand_name)) >= 2),
+  piece_description text not null check (char_length(trim(piece_description)) >= 3),
+  material_slug text not null,
+  size_label text not null check (char_length(trim(size_label)) > 0),
+  budget_mad numeric(10, 2) not null check (budget_mad >= 500),
+  notes text,
+  status text not null default 'new'
+    check (status in ('new', 'in_progress', 'sourced', 'closed')),
+  created_at timestamptz not null default timezone('utc', now()),
+  updated_at timestamptz not null default timezone('utc', now())
+);
+
+drop trigger if exists trg_sourcing_requests_updated_at on public.sourcing_requests;
+create trigger trg_sourcing_requests_updated_at
+  before update on public.sourcing_requests
+  for each row execute function public.handle_updated_at();
+
+create index if not exists idx_sourcing_requests_status on public.sourcing_requests (status, created_at desc);
+
+alter table public.sourcing_requests enable row level security;
+
+create policy "sourcing_requests_public_insert"
+  on public.sourcing_requests for insert
+  with check (true);
+
+create policy "sourcing_requests_read_own"
+  on public.sourcing_requests for select
+  using (auth.uid() = requester_id);
 
 -- ----------------------------------------------------------------------------
 -- Seed minimal : matières nobles mises en avant
