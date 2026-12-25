@@ -1,11 +1,15 @@
 import Link from "next/link";
+import { BrandMark } from "@/components/BrandMark";
 
 export function Footer() {
   return (
     <footer className="border-t border-[#DFD8CB] bg-[#EFEAE0] text-[#1C1917]">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-4 md:px-8">
         <div className="md:col-span-2">
-          <p className="font-serif text-2xl tracking-[0.22em]">MIZĀN</p>
+          <div className="flex items-center gap-3">
+            <BrandMark className="h-8 w-8 shrink-0" />
+            <p className="font-serif text-2xl tracking-[0.22em]">MIZĀN</p>
+          </div>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-[#655D54]">
             La mesure juste entre authenticité, matières nobles et élégance
             durable. Seconde main de marque sélectionnée à Casablanca et Rabat —
