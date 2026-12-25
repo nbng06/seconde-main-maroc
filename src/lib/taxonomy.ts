@@ -42,8 +42,40 @@ export interface TaxonomyDepartment {
   categories: TaxonomyCategory[];
 }
 
-export const DEPARTMENTS: TaxonomyDepartment[] = rawTaxonomy.departments.map(
-  (dept) => ({
+const ENFANTS_DEPARTMENT: TaxonomyDepartment = {
+  slug: "enfants",
+  name: "Enfants",
+  sort_order: 3,
+  categories: [
+    {
+      slug: "enfants-vetements",
+      name: "Vêtements",
+      size_format: "kids_age",
+      sort_order: 1,
+      subcategories: [
+        { slug: "enfants-manteaux-vestes", name: "Manteaux & vestes", size_format: "kids_age" },
+        { slug: "enfants-pulls-gilets", name: "Pulls & gilets", size_format: "kids_age" },
+        { slug: "enfants-chemises-polos", name: "Chemises & polos", size_format: "kids_age" },
+        { slug: "enfants-pantalons-jeans", name: "Pantalons & jeans", size_format: "kids_age" },
+        { slug: "enfants-robes-jupes", name: "Robes & jupes", size_format: "kids_age" },
+      ],
+    },
+    {
+      slug: "enfants-chaussures",
+      name: "Chaussures",
+      size_format: "kids_shoes_eu",
+      sort_order: 2,
+      subcategories: [
+        { slug: "enfants-baskets", name: "Baskets", size_format: "kids_shoes_eu" },
+        { slug: "enfants-boots", name: "Bottines & boots", size_format: "kids_shoes_eu" },
+        { slug: "enfants-sandales", name: "Sandales", size_format: "kids_shoes_eu" },
+      ],
+    },
+  ],
+};
+
+export const DEPARTMENTS: TaxonomyDepartment[] = [
+  ...rawTaxonomy.departments.map((dept) => ({
     slug: dept.slug as DepartmentSlug,
     name: dept.name,
     sort_order: dept.sort_order,
@@ -56,8 +88,9 @@ export const DEPARTMENTS: TaxonomyDepartment[] = rawTaxonomy.departments.map(
         (sub) => !PHASE_2_EXCLUDED_SUBCATEGORIES.includes(sub.slug)
       ),
     })),
-  })
-);
+  })),
+  ENFANTS_DEPARTMENT,
+];
 
 export const CONDITIONS = rawTaxonomy.conditions as Array<{
   code: ConditionCode;
@@ -76,7 +109,30 @@ export const CONDITION_MAP: Record<ConditionCode, { label: string; description: 
     {} as Record<ConditionCode, { label: string; description: string }>
   );
 
-export const NOBLE_MATERIALS = rawTaxonomy.materials.noble;
+const EXTRA_NOBLE_MATERIALS = [
+  {
+    slug: "daim",
+    name: "Daim",
+    origin: "natural_animal",
+    is_noble: true,
+    is_featured: true,
+    notes: "Cuir velours retourné souple et résistant.",
+  },
+  {
+    slug: "flanelle",
+    name: "Flanelle",
+    origin: "natural_animal",
+    is_noble: true,
+    is_featured: true,
+    notes: "Laine ou coton gratté, tombé chaud et mat.",
+  },
+];
+
+export const NOBLE_MATERIALS = [
+  ...rawTaxonomy.materials.noble,
+  ...EXTRA_NOBLE_MATERIALS,
+].sort((a, b) => a.name.localeCompare(b.name, "fr"));
+
 export const OTHER_MATERIALS = rawTaxonomy.materials.other_natural_and_artificial;
 export const SYNTHETIC_MATERIALS = rawTaxonomy.materials.synthetic;
 
@@ -87,18 +143,36 @@ export const ALL_MATERIALS = [
 ];
 
 export const FEATURED_NOBLE_SLUGS = new Set([
-  "coton",
-  "laine",
   "cachemire",
-  "lin",
-  "soie",
+  "coton",
   "cuir",
+  "daim",
+  "flanelle",
+  "laine",
+  "lin",
 ]);
 
-export const SIZE_FORMATS = rawTaxonomy.size_formats as Record<
-  string,
-  { label: string; values: string[] }
->;
+export const SIZE_FORMATS: Record<string, { label: string; values: string[] }> = {
+  ...(rawTaxonomy.size_formats as Record<string, { label: string; values: string[] }>),
+  kids_age: {
+    label: "Taille Enfant (âge / cm)",
+    values: [
+      "2 ans / 92 cm",
+      "3 ans / 98 cm",
+      "4 ans / 104 cm",
+      "6 ans / 116 cm",
+      "8 ans / 128 cm",
+      "10 ans / 140 cm",
+      "12 ans / 152 cm",
+      "14 ans / 164 cm",
+      "16 ans / 176 cm",
+    ],
+  },
+  kids_shoes_eu: {
+    label: "Pointure Enfant (EU)",
+    values: ["22", "24", "26", "28", "30", "32", "34", "35", "36", "37", "38"],
+  },
+};
 
 export const ALL_CITIES_MOROCCO = rawTaxonomy.cities_morocco;
 
@@ -117,7 +191,8 @@ export const FEATURED_BRANDS: BrandOption[] = [
   { slug: "drakes", name: "Drake's", tier: "designer" },
   { slug: "paul-smith", name: "Paul Smith", tier: "designer" },
   { slug: "apc", name: "A.P.C.", tier: "designer" },
-  { slug: "ralph-lauren", name: "Ralph Lauren", tier: "premium", featured: true },
+  { slug: "ralph-lauren", name: "Polo Ralph Lauren", tier: "premium", featured: true },
+  { slug: "levis", name: "Levi's", tier: "premium", featured: true },
   { slug: "brooks-brothers", name: "Brooks Brothers", tier: "premium", featured: true },
   { slug: "boggi-milano", name: "Boggi Milano", tier: "premium", featured: true },
   { slug: "barbour", name: "Barbour", tier: "premium", featured: true },

@@ -5,9 +5,9 @@ import { Footer } from "@/components/Footer";
 import { SmoothScroll } from "@/components/SmoothScroll";
 
 export const metadata: Metadata = {
-  title: "MIZĀN — Seconde main de marque & matières nobles",
+  title: "Sahla — Seconde main, seconde vie",
   description:
-    "Achetez et vendez des pièces de marque en cachemire, laine vierge, coton, lin, soie et cuir au Maroc. Casablanca & Rabat.",
+    "Vêtements de marque originaux et belles matières au Maroc. Chaque annonce inclut les photos des étiquettes de marque et de composition.",
 };
 
 export default function RootLayout({
@@ -25,7 +25,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap"
           rel="stylesheet"
         />
       </head>

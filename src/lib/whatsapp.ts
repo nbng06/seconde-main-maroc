@@ -3,7 +3,8 @@ const DEFAULT_WHATSAPP =
   "212600000000";
 
 const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://mizan.ma";
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
+  "https://nbng06.github.io/seconde-main-maroc";
 
 export function normalizePhoneForWhatsApp(phone: string): string {
   const digits = phone.replace(/[^0-9]/g, "");
@@ -22,7 +23,7 @@ export function buildListingWhatsAppUrl(params: {
   const url = `${SITE_URL}/annonces/${params.listingId}`;
   const message = [
     `Bonjour,`,
-    `Je suis intéressé(e) par votre pièce sur MIZĀN :`,
+    `Je suis intéressé(e) par votre pièce sur Sahla :`,
     `• ${params.brand} — ${params.title}`,
     `• Prix affiché : ${params.priceMad} MAD (${params.city})`,
     `• Lien : ${url}`,
@@ -35,7 +36,7 @@ export function buildListingWhatsAppUrl(params: {
 export function buildSourcingWhatsAppUrl(params: {
   fullName: string;
   city: string;
-  department: "homme" | "femme";
+  department: "homme" | "femme" | "enfants";
   brandName: string;
   pieceDescription: string;
   material: string;
@@ -43,10 +44,16 @@ export function buildSourcingWhatsAppUrl(params: {
   budgetMad: number;
   notes?: string;
 }): string {
+  const deptLabel =
+    params.department === "homme"
+      ? "Homme"
+      : params.department === "enfants"
+        ? "Enfants"
+        : "Femme";
   const lines = [
-    `Bonjour MIZĀN — Demande de Sourcing sur mesure Europe`,
+    `Bonjour Sahla — Demande de sourcing sur mesure`,
     `• Nom : ${params.fullName} (${params.city})`,
-    `• Rayon : ${params.department === "homme" ? "Homme" : "Femme"}`,
+    `• Rayon : ${deptLabel}`,
     `• Marque recherchée : ${params.brandName}`,
     `• Pièce : ${params.pieceDescription}`,
     `• Matière souhaitée : ${params.material}`,

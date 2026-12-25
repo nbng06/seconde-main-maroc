@@ -2,9 +2,9 @@ import { Suspense } from "react";
 import { CatalogBrowser } from "@/components/CatalogBrowser";
 
 export const metadata = {
-  title: "Catalogue — MIZĀN",
+  title: "Catalogue — Sahla",
   description:
-    "Explorez nos pièces de marque authentiques en cachemire, laine vierge, coton Oxford, lin, soie et cuir à Casablanca et Rabat.",
+    "Explorez les pièces de marque originales en cachemire, coton, cuir, daim, flanelle, laine et lin à Casablanca et Rabat.",
 };
 
 export default function CataloguePage() {

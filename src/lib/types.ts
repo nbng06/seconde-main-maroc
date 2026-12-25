@@ -1,4 +1,4 @@
-export type DepartmentSlug = "femme" | "homme";
+export type DepartmentSlug = "femme" | "homme" | "enfants";
 
 export type ConditionCode =
   | "new_with_tags"

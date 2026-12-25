@@ -27,12 +27,13 @@ export function CatalogBrowser() {
   const searchParams = useSearchParams();
   const initialDept = searchParams.get("department") || "";
   const initialMat = searchParams.get("material") || "";
+  const initialBrand = searchParams.get("brand") || "";
   const initialQ = searchParams.get("q") || "";
 
   const [query, setQuery] = useState(initialQ);
   const [department, setDepartment] = useState(initialDept);
   const [category, setCategory] = useState("");
-  const [brand, setBrand] = useState("");
+  const [brand, setBrand] = useState(initialBrand);
   const [material, setMaterial] = useState(initialMat);
   const [condition, setCondition] = useState("");
   const [size, setSize] = useState("");
@@ -63,6 +64,7 @@ export function CatalogBrowser() {
         ...SIZE_FORMATS.men_apparel.values,
         ...SIZE_FORMATS.women_apparel.values,
         ...SIZE_FORMATS.men_tailoring_eu.values,
+        ...SIZE_FORMATS.kids_age.values.slice(0, 6),
         ...SIZE_FORMATS.men_shoes_eu.values.slice(0, 8),
       ])
     );
@@ -181,6 +183,7 @@ export function CatalogBrowser() {
           { value: "", label: "Tout" },
           { value: "femme", label: "Femme" },
           { value: "homme", label: "Homme" },
+          { value: "enfants", label: "Enfants" },
         ].map((d) => (
           <button
             key={d.label}
@@ -201,7 +204,9 @@ export function CatalogBrowser() {
 
         <span className="mx-1 h-4 w-px shrink-0 bg-[#E5E2DC]" />
 
-        {NOBLE_MATERIALS.slice(0, 6).map((m) => {
+        {NOBLE_MATERIALS.filter((m) =>
+          ["cachemire", "coton", "cuir", "daim", "flanelle", "laine", "lin"].includes(m.slug)
+        ).map((m) => {
           const active = material === m.slug;
           return (
             <button

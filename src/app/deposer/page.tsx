@@ -1,9 +1,9 @@
 import { DepositForm } from "@/components/DepositForm";
 
 export const metadata = {
-  title: "Déposer une pièce — MIZĀN",
+  title: "Vendre une pièce — Sahla",
   description:
-    "Publiez une pièce de marque authentique en matière noble avec les 3 photos preuves obligatoires.",
+    "Publiez une pièce de marque originale avec les 3 photos obligatoires : article, étiquette de marque et étiquette de composition.",
 };
 
 export default function DeposerPage() {

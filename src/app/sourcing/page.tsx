@@ -2,27 +2,27 @@ import { SourcingForm } from "@/components/SourcingForm";
 import { assetPath } from "@/lib/paths";
 
 export const metadata = {
-  title: "Sourcing sur mesure Europe — MIZĀN",
+  title: "Sourcing sur demande — Sahla",
   description:
-    "Confiez-nous la recherche d’une pièce précise de marque en matière noble sur le marché européen de seconde main vérifié (dès 500 MAD).",
+    "Indiquez-nous la marque, la coupe et votre taille. Nous recherchons la pièce pour vous et revenons vers vous sur WhatsApp.",
 };
 
 export default function SourcingPage() {
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-[#DFD8CB] bg-[#1C1917]">
+      <section className="relative overflow-hidden border-b border-[#E5E2DC] bg-[#111110]">
         <img
           src={assetPath("/images/sourcing-europe.jpg")}
-          alt="Table de tailleur européen"
+          alt="Sourcing sur demande"
           className="h-64 w-full object-cover opacity-55 md:h-80"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#1C1917]/80 via-[#1C1917]/30 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#111110]/80 via-[#111110]/30 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 mx-auto max-w-5xl px-5 pb-10 md:px-8">
-          <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#EFEAE0]/90">
-            Service concierge · Budget minimum 500 MAD
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#FAF9F6]/85">
+            Sur demande
           </p>
-          <h1 className="mt-2 font-serif text-4xl text-[#F7F4EE] md:text-5xl">
-            Sourcing sur mesure Europe
+          <h1 className="mt-2 font-serif text-4xl text-[#FAF9F6] md:text-5xl">
+            Sourcing sur mesure
           </h1>
         </div>
       </section>
