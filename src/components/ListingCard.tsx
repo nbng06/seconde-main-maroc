@@ -1,51 +1,71 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { CONDITION_MAP, formatMad } from "@/lib/taxonomy";
+import { motion } from "framer-motion";
+import { Heart } from "lucide-react";
+import { formatMad } from "@/lib/taxonomy";
 import { assetPath } from "@/lib/paths";
 import type { ListingRecord } from "@/lib/types";
+import { EDITORIAL_EASE } from "@/components/MotionPrimitives";
 
 export function ListingCard({ listing }: { listing: ListingRecord }) {
-  const condition = CONDITION_MAP[listing.condition]?.label ?? listing.condition;
+  const [liked, setLiked] = useState(false);
 
   return (
-    <Link
-      href={`/annonces/${listing.id}`}
-      className="group flex flex-col bg-transparent"
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.96 }}
+      transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
+      className="group relative flex flex-col"
     >
-      <div className="relative aspect-[4/5] w-full overflow-hidden border border-[#DFD8CB] bg-[#EFEAE0]">
-        <img
-          src={assetPath(listing.photo_front_url)}
-          alt={`${listing.brand_name} — ${listing.title}`}
-          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-        />
-        <span className="absolute left-3 top-3 border border-[#DFD8CB]/80 bg-[#FCFAF6]/92 px-2.5 py-1 text-[10px] uppercase tracking-[0.16em] text-[#1C1917] backdrop-blur-xs">
+      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-[#F2F0EB]">
+        <Link href={`/annonces/${listing.id}`} className="block h-full w-full">
+          <img
+            src={assetPath(listing.photo_front_url)}
+            alt={`${listing.brand_name} — ${listing.title}`}
+            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+          />
+        </Link>
+
+        {/* Pill matière sobre */}
+        <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[#FAF9F6]/92 px-2.5 py-1 text-[10px] font-medium text-[#111110] backdrop-blur-sm">
           {listing.primary_material_name}
           {listing.composition_percentage ? ` ${listing.composition_percentage}%` : ""}
         </span>
+
+        {/* Bouton favori façon Vinted */}
+        <button
+          type="button"
+          onClick={() => setLiked((v) => !v)}
+          aria-label={liked ? "Retirer des favoris" : "Ajouter aux favoris"}
+          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#FAF9F6]/92 text-[#111110] backdrop-blur-sm transition-transform hover:scale-105 active:scale-95"
+        >
+          <Heart
+            className={`h-3.5 w-3.5 transition-colors ${
+              liked ? "fill-[#111110] text-[#111110]" : "text-[#111110]"
+            }`}
+            strokeWidth={1.7}
+          />
+        </button>
       </div>
 
-      <div className="flex flex-1 flex-col pt-3.5">
+      <Link href={`/annonces/${listing.id}`} className="mt-3 flex flex-col gap-0.5">
         <div className="flex items-baseline justify-between gap-2">
-          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#8C6D46]">
+          <p className="text-xs font-medium text-[#111110]">
             {listing.brand_name}
           </p>
-          <p className="text-[11px] uppercase tracking-[0.1em] text-[#655D54]">
-            {listing.city}
+          <p className="text-xs font-semibold tabular-nums text-[#111110]">
+            {formatMad(listing.price_mad)}
           </p>
         </div>
-
-        <h3 className="mt-1 font-serif text-xl leading-snug text-[#1C1917] group-hover:underline underline-offset-4 decoration-[#C6BCAA]">
-          {listing.title}
-        </h3>
-
-        <div className="mt-2 flex items-center justify-between border-t border-[#DFD8CB] pt-2.5 text-xs text-[#655D54]">
-          <span>
-            {listing.size_label} · {condition}
-          </span>
-          <span className="font-medium text-[#1C1917]">
-            {formatMad(listing.price_mad)}
-          </span>
-        </div>
-      </div>
-    </Link>
+        <p className="truncate text-[13px] text-[#66635E]">{listing.title}</p>
+        <p className="text-[11px] text-[#66635E]/80">
+          {listing.size_label} · {listing.city}
+        </p>
+      </Link>
+    </motion.article>
   );
 }

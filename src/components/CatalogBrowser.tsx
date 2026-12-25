@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { SlidersHorizontal, RotateCcw } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
 import {
   ALL_CITIES_MOROCCO,
   CONDITIONS,
@@ -18,12 +19,17 @@ import {
 import { DEMO_LISTINGS } from "@/data/demo-listings";
 import { ListingCard } from "@/components/ListingCard";
 import { CityWaitlistCard } from "@/components/CityWaitlistCard";
+import { EDITORIAL_EASE } from "@/components/MotionPrimitives";
+
+type SortMode = "newest" | "price_asc" | "price_desc";
 
 export function CatalogBrowser() {
   const searchParams = useSearchParams();
   const initialDept = searchParams.get("department") || "";
   const initialMat = searchParams.get("material") || "";
+  const initialQ = searchParams.get("q") || "";
 
+  const [query, setQuery] = useState(initialQ);
   const [department, setDepartment] = useState(initialDept);
   const [category, setCategory] = useState("");
   const [brand, setBrand] = useState("");
@@ -32,7 +38,8 @@ export function CatalogBrowser() {
   const [size, setSize] = useState("");
   const [city, setCity] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
-  const [showFiltersMobile, setShowFiltersMobile] = useState(false);
+  const [sort, setSort] = useState<SortMode>("newest");
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const availableCategories = useMemo(() => {
     const depts = department
@@ -62,7 +69,12 @@ export function CatalogBrowser() {
   }, [availableCategories, category]);
 
   const filtered = useMemo(() => {
-    return DEMO_LISTINGS.filter((item) => {
+    const q = query.trim().toLowerCase();
+    const list = DEMO_LISTINGS.filter((item) => {
+      if (q) {
+        const hay = `${item.brand_name} ${item.title} ${item.primary_material_name} ${item.city} ${item.color}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       if (department && item.department !== department) return false;
       if (category && item.category_slug !== category) return false;
       if (brand && item.brand_slug !== brand) return false;
@@ -73,11 +85,31 @@ export function CatalogBrowser() {
       if (maxPrice && item.price_mad > Number(maxPrice)) return false;
       return true;
     });
-  }, [department, category, brand, material, condition, size, city, maxPrice]);
+
+    if (sort === "price_asc") {
+      return [...list].sort((a, b) => a.price_mad - b.price_mad);
+    }
+    if (sort === "price_desc") {
+      return [...list].sort((a, b) => b.price_mad - a.price_mad);
+    }
+    return [...list].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+  }, [query, department, category, brand, material, condition, size, city, maxPrice, sort]);
+
+  const activeFilterCount = [
+    category,
+    brand,
+    condition,
+    size,
+    city,
+    maxPrice,
+  ].filter(Boolean).length;
 
   const showWaitlist = Boolean(city && !isCityOpen(city));
 
   function resetFilters() {
+    setQuery("");
     setDepartment("");
     setCategory("");
     setBrand("");
@@ -86,255 +118,333 @@ export function CatalogBrowser() {
     setSize("");
     setCity("");
     setMaxPrice("");
+    setSort("newest");
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-5 py-10 md:px-8 md:py-14">
-      <div className="flex flex-col justify-between gap-4 border-b border-[#DFD8CB] pb-6 md:flex-row md:items-end">
+    <div className="mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-12">
+      {/* En-tête épuré */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#8C6D46]">
-            Vestiaire vérifié · Casablanca &amp; Rabat
-          </p>
-          <h1 className="mt-2 font-serif text-4xl text-[#1C1917] md:text-5xl">
+          <h1 className="font-serif text-4xl text-[#111110] md:text-5xl">
             Catalogue
           </h1>
-        </div>
-        <div className="flex items-center gap-4">
-          <p className="text-xs uppercase tracking-[0.14em] text-[#655D54]">
-            {showWaitlist ? "Ouverture prochaine" : `${filtered.length} pièce${filtered.length > 1 ? "s" : ""}`}
+          <p className="mt-1 text-sm text-[#66635E]">
+            {showWaitlist
+              ? `Ouverture prochaine à ${city}`
+              : `${filtered.length} pièce${filtered.length > 1 ? "s" : ""} disponible${filtered.length > 1 ? "s" : ""}`}
           </p>
+        </div>
+
+        {/* Recherche locale + tri */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-2 rounded-full border border-[#E5E2DC] bg-white px-3.5 py-2 focus-within:border-[#111110]">
+            <Search className="h-3.5 w-3.5 text-[#66635E]" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Marque, modèle, couleur…"
+              className="w-40 bg-transparent text-xs text-[#111110] placeholder:text-[#66635E] focus:outline-none sm:w-52"
+            />
+          </div>
+
+          <select
+            aria-label="Trier les résultats"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as SortMode)}
+            className="rounded-full border border-[#E5E2DC] bg-white px-3.5 py-2 text-xs text-[#111110] focus:border-[#111110] focus:outline-none"
+          >
+            <option value="newest">Plus récents</option>
+            <option value="price_asc">Prix croissant</option>
+            <option value="price_desc">Prix décroissant</option>
+          </select>
+
           <button
             type="button"
-            onClick={() => setShowFiltersMobile((v) => !v)}
-            className="inline-flex items-center gap-2 border border-[#1C1917] px-4 py-2 text-[11px] uppercase tracking-[0.15em] md:hidden"
+            onClick={() => setFiltersOpen((v) => !v)}
+            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition-colors ${
+              filtersOpen || activeFilterCount > 0
+                ? "border-[#111110] bg-[#111110] text-[#FAF9F6]"
+                : "border-[#E5E2DC] bg-white text-[#111110] hover:border-[#111110]"
+            }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
-            Filtres
+            Filtres{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
           </button>
         </div>
       </div>
 
-      {/* Barre de filtres */}
-      <section
-        className={`mt-6 border border-[#DFD8CB] bg-[#FCFAF6] p-5 md:block ${
-          showFiltersMobile ? "block" : "hidden"
-        }`}
-      >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <label htmlFor="filter-department" className="field-label">
-              Rayon
-            </label>
-            <select
-              id="filter-department"
-              value={department}
-              onChange={(e) => {
-                setDepartment(e.target.value);
-                setCategory("");
-              }}
-              className="field-input"
+      {/* Chips rapides façon Vinted */}
+      <div className="no-scrollbar mt-5 flex items-center gap-2 overflow-x-auto pb-1">
+        {[
+          { value: "", label: "Tout" },
+          { value: "femme", label: "Femme" },
+          { value: "homme", label: "Homme" },
+        ].map((d) => (
+          <button
+            key={d.label}
+            type="button"
+            onClick={() => {
+              setDepartment(d.value);
+              setCategory("");
+            }}
+            className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+              department === d.value
+                ? "bg-[#111110] text-[#FAF9F6]"
+                : "border border-[#E5E2DC] bg-white text-[#66635E] hover:border-[#111110] hover:text-[#111110]"
+            }`}
+          >
+            {d.label}
+          </button>
+        ))}
+
+        <span className="mx-1 h-4 w-px shrink-0 bg-[#E5E2DC]" />
+
+        {NOBLE_MATERIALS.slice(0, 6).map((m) => {
+          const active = material === m.slug;
+          return (
+            <button
+              key={m.slug}
+              type="button"
+              onClick={() => setMaterial(active ? "" : m.slug)}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs transition-colors ${
+                active
+                  ? "bg-[#7A5C3E] text-[#FAF9F6]"
+                  : "border border-[#E5E2DC] bg-white text-[#66635E] hover:border-[#111110] hover:text-[#111110]"
+              }`}
             >
-              <option value="">Tous les rayons</option>
-              {DEPARTMENTS.map((d) => (
-                <option key={d.slug} value={d.slug}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
-          </div>
+              {m.name}
+            </button>
+          );
+        })}
 
-          <div>
-            <label htmlFor="filter-category" className="field-label">
-              Catégorie
-            </label>
-            <select
-              id="filter-category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="field-input"
-            >
-              <option value="">Toutes les catégories</option>
-              {availableCategories.map((c) => (
-                <option key={c.slug} value={c.slug}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="filter-material" className="field-label">
-              Matière (nobles en priorité)
-            </label>
-            <select
-              id="filter-material"
-              value={material}
-              onChange={(e) => setMaterial(e.target.value)}
-              className="field-input"
-            >
-              <option value="">Toutes les matières</option>
-              <optgroup label="Matières nobles">
-                {NOBLE_MATERIALS.map((m) => (
-                  <option key={m.slug} value={m.slug}>
-                    {m.name}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="Autres fibres naturelles / artificielles">
-                {OTHER_MATERIALS.map((m) => (
-                  <option key={m.slug} value={m.slug}>
-                    {m.name}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="Synthétiques">
-                {SYNTHETIC_MATERIALS.map((m) => (
-                  <option key={m.slug} value={m.slug}>
-                    {m.name}
-                  </option>
-                ))}
-              </optgroup>
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="filter-brand" className="field-label">
-              Marque
-            </label>
-            <select
-              id="filter-brand"
-              value={brand}
-              onChange={(e) => setBrand(e.target.value)}
-              className="field-input"
-            >
-              <option value="">Toutes les marques</option>
-              {FEATURED_BRANDS.map((b) => (
-                <option key={b.slug} value={b.slug}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="filter-size" className="field-label">
-              Taille
-            </label>
-            <select
-              id="filter-size"
-              value={size}
-              onChange={(e) => setSize(e.target.value)}
-              className="field-input"
-            >
-              <option value="">Toutes les tailles</option>
-              {availableSizes.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="filter-condition" className="field-label">
-              État
-            </label>
-            <select
-              id="filter-condition"
-              value={condition}
-              onChange={(e) => setCondition(e.target.value)}
-              className="field-input"
-            >
-              <option value="">Tous les états</option>
-              {CONDITIONS.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="filter-city" className="field-label">
-              Ville
-            </label>
-            <select
-              id="filter-city"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              className="field-input"
-            >
-              <option value="">Casablanca &amp; Rabat (ouvertes)</option>
-              <optgroup label="Villes ouvertes">
-                {OPEN_CITIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="Ouverture prochaine">
-                {ALL_CITIES_MOROCCO.filter((c) => !isCityOpen(c)).map((c) => (
-                  <option key={c} value={c}>
-                    {c} (bientôt)
-                  </option>
-                ))}
-              </optgroup>
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="filter-price" className="field-label">
-              Prix max (MAD)
-            </label>
-            <input
-              id="filter-price"
-              type="number"
-              min={100}
-              step={100}
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(e.target.value)}
-              placeholder="Ex. 2000"
-              className="field-input"
-            />
-          </div>
-        </div>
-
-        <div className="mt-4 flex justify-end border-t border-[#DFD8CB] pt-4">
+        {(query || department || material || activeFilterCount > 0) && (
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.15em] text-[#655D54] hover:text-[#1C1917]"
+            className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs text-[#66635E] hover:text-[#111110]"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Réinitialiser
+            <RotateCcw className="h-3 w-3" />
+            Effacer
           </button>
-        </div>
-      </section>
+        )}
+      </div>
 
-      {/* Encart liste d'attente si ville hors Casablanca / Rabat */}
+      {/* Panneau de filtres avancés animé */}
+      <AnimatePresence>
+        {filtersOpen && (
+          <motion.section
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
+            className="overflow-hidden"
+          >
+            <div className="mt-4 rounded-2xl border border-[#E5E2DC] bg-white p-5">
+              <div className="mb-4 flex items-center justify-between">
+                <p className="text-xs font-medium text-[#111110]">
+                  Tous les filtres
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setFiltersOpen(false)}
+                  className="text-[#66635E] hover:text-[#111110]"
+                  aria-label="Fermer les filtres"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div>
+                  <label htmlFor="filter-category" className="field-label">
+                    Catégorie
+                  </label>
+                  <select
+                    id="filter-category"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="field-input"
+                  >
+                    <option value="">Toutes les catégories</option>
+                    {availableCategories.map((c) => (
+                      <option key={c.slug} value={c.slug}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="filter-brand" className="field-label">
+                    Marque
+                  </label>
+                  <select
+                    id="filter-brand"
+                    value={brand}
+                    onChange={(e) => setBrand(e.target.value)}
+                    className="field-input"
+                  >
+                    <option value="">Toutes les marques</option>
+                    {FEATURED_BRANDS.map((b) => (
+                      <option key={b.slug} value={b.slug}>
+                        {b.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="filter-material" className="field-label">
+                    Matière
+                  </label>
+                  <select
+                    id="filter-material"
+                    value={material}
+                    onChange={(e) => setMaterial(e.target.value)}
+                    className="field-input"
+                  >
+                    <option value="">Toutes les matières</option>
+                    <optgroup label="Matières nobles">
+                      {NOBLE_MATERIALS.map((m) => (
+                        <option key={m.slug} value={m.slug}>
+                          {m.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Autres fibres">
+                      {OTHER_MATERIALS.map((m) => (
+                        <option key={m.slug} value={m.slug}>
+                          {m.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Synthétiques">
+                      {SYNTHETIC_MATERIALS.map((m) => (
+                        <option key={m.slug} value={m.slug}>
+                          {m.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="filter-size" className="field-label">
+                    Taille
+                  </label>
+                  <select
+                    id="filter-size"
+                    value={size}
+                    onChange={(e) => setSize(e.target.value)}
+                    className="field-input"
+                  >
+                    <option value="">Toutes les tailles</option>
+                    {availableSizes.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="filter-condition" className="field-label">
+                    État
+                  </label>
+                  <select
+                    id="filter-condition"
+                    value={condition}
+                    onChange={(e) => setCondition(e.target.value)}
+                    className="field-input"
+                  >
+                    <option value="">Tous les états</option>
+                    {CONDITIONS.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="filter-city" className="field-label">
+                    Ville
+                  </label>
+                  <select
+                    id="filter-city"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    className="field-input"
+                  >
+                    <option value="">Casablanca &amp; Rabat</option>
+                    <optgroup label="Ouvertes">
+                      {OPEN_CITIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Bientôt">
+                      {ALL_CITIES_MOROCCO.filter((c) => !isCityOpen(c)).map((c) => (
+                        <option key={c} value={c}>
+                          {c} (bientôt)
+                        </option>
+                      ))}
+                    </optgroup>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="filter-price" className="field-label">
+                    Prix max (MAD)
+                  </label>
+                  <input
+                    id="filter-price"
+                    type="number"
+                    min={100}
+                    step={100}
+                    value={maxPrice}
+                    onChange={(e) => setMaxPrice(e.target.value)}
+                    placeholder="Ex. 2000"
+                    className="field-input"
+                  />
+                </div>
+              </div>
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
+
+      {/* Résultats ou Waitlist */}
       {showWaitlist ? (
-        <div className="mt-10">
+        <div className="mt-8">
           <CityWaitlistCard city={city} />
         </div>
       ) : filtered.length === 0 ? (
-        <div className="mt-10 border border-[#DFD8CB] bg-[#FCFAF6] p-12 text-center">
-          <p className="font-serif text-2xl text-[#1C1917]">
-            Aucune pièce ne correspond à ces critères.
+        <div className="mt-10 rounded-2xl border border-[#E5E2DC] bg-white p-12 text-center">
+          <p className="font-serif text-2xl text-[#111110]">
+            Aucune pièce trouvée.
           </p>
-          <p className="mt-2 text-sm text-[#655D54]">
-            Élargissez vos filtres ou confiez-nous une recherche sur mesure en
-            Europe.
+          <p className="mt-1 text-sm text-[#66635E]">
+            Essayez d’enlever un filtre ou de chercher un autre mot-clé.
           </p>
           <button type="button" onClick={resetFilters} className="btn-secondary mt-6">
-            Réinitialiser les filtres
+            Tout réinitialiser
           </button>
         </div>
       ) : (
-        <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {filtered.map((item) => (
-            <ListingCard key={item.id} listing={item} />
-          ))}
-        </div>
+        <motion.div
+          layout
+          className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4"
+        >
+          <AnimatePresence mode="popLayout">
+            {filtered.map((item) => (
+              <ListingCard key={item.id} listing={item} />
+            ))}
+          </AnimatePresence>
+        </motion.div>
       )}
     </div>
   );
