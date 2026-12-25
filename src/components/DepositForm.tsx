@@ -43,7 +43,7 @@ const PHOTO_SLOTS: Array<{
     key: "composition_tag",
     index: 3,
     label: "Étiquette de composition",
-    helper: "Pourcentages de matières nobles nettement lisibles.",
+    helper: "Pourcentages de composition nettement lisibles.",
   },
 ];
 
@@ -402,7 +402,7 @@ export function DepositForm() {
               onChange={(e) => setMaterialSlug(e.target.value)}
               className="field-input"
             >
-              <optgroup label="Matières nobles">
+              <optgroup label="Matières naturelles">
                 {NOBLE_MATERIALS.map((m) => (
                   <option key={m.slug} value={m.slug}>
                     {m.name}

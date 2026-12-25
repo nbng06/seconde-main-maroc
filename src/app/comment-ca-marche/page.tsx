@@ -34,7 +34,7 @@ const BUY_STEPS = [
     icon: Search,
     number: "1",
     title: "Trouve ce que tu cherches",
-    body: "Filtre par rayon (Femme, Homme, Enfants), par marque, par matière noble, par taille ou par budget en dirhams.",
+    body: "Filtre par rayon (Femme, Homme, Enfants), par marque, par matière, par taille ou par budget en dirhams.",
   },
   {
     icon: ShieldCheck,

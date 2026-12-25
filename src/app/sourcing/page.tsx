@@ -29,7 +29,7 @@ export default function SourcingPage() {
 
       <div className="mx-auto max-w-5xl px-5 py-12 md:px-8 md:py-16">
         <p className="mb-8 max-w-2xl text-sm leading-relaxed text-[#655D54]">
-          Décrivez la pièce, la maison, la matière noble et votre taille. Nous
+          Décrivez la pièce, la maison, la matière et votre taille. Nous
           enregistrons votre demande et poursuivons immédiatement l’échange sur
           WhatsApp avec nos premières pistes vérifiées.
         </p>

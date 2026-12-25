@@ -45,7 +45,7 @@ export default async function ListingDetailPage({
     },
     {
       label: "Étiquette composition",
-      caption: "Preuve des matières nobles",
+      caption: "Preuve de la composition",
       url: listing.photo_composition_tag_url,
     },
   ];

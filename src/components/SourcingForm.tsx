@@ -169,7 +169,7 @@ export function SourcingForm() {
 
         <div>
           <label htmlFor="sourcing-material" className="field-label">
-            Matière noble souhaitée
+            Matière souhaitée
           </label>
           <select
             id="sourcing-material"

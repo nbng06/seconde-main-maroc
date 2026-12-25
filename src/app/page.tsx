@@ -61,7 +61,7 @@ export default function HomePage() {
               <div>
                 <p className="text-xs text-[#66635E]">Parcourir par matière</p>
                 <h2 className="mt-1 font-serif text-3xl text-[#111110] md:text-4xl">
-                  Matières nobles
+                  Matières
                 </h2>
               </div>
               <Link

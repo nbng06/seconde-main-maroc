@@ -311,7 +311,7 @@ export function CatalogBrowser() {
                     className="field-input"
                   >
                     <option value="">Toutes les matières</option>
-                    <optgroup label="Matières nobles">
+                    <optgroup label="Matières naturelles">
                       {NOBLE_MATERIALS.map((m) => (
                         <option key={m.slug} value={m.slug}>
                           {m.name}
