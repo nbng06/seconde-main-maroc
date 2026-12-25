@@ -1,0 +1,321 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "meta": {
+    "name": "Seconde Main Maroc — Taxonomie catalogue",
+    "version": "1.0.0",
+    "updated_at": "2026-12-25",
+    "locale": "fr-MA",
+    "currency": "MAD",
+    "source_notes": "Structure inspirée des filtres et de la navigation publique de Vinted (catégories Homme/Femme, états, matières, formats de tailles), épurée et adaptée à une plateforme marocaine de seconde main haut de gamme."
+  },
+  "departments": [
+    {
+      "slug": "femme",
+      "name": "Femme",
+      "sort_order": 1,
+      "categories": [
+        {
+          "slug": "femme-vetements",
+          "name": "Vêtements",
+          "size_format": "women_apparel",
+          "sort_order": 1,
+          "subcategories": [
+            { "slug": "femme-manteaux-vestes", "name": "Manteaux & vestes", "size_format": "women_apparel" },
+            { "slug": "femme-costumes-blazers", "name": "Costumes & blazers", "size_format": "women_apparel" },
+            { "slug": "femme-robes", "name": "Robes", "size_format": "women_apparel" },
+            { "slug": "femme-jupes", "name": "Jupes", "size_format": "women_apparel" },
+            { "slug": "femme-hauts-chemises", "name": "Hauts & chemises", "size_format": "women_apparel" },
+            { "slug": "femme-pulls-gilets", "name": "Pulls & gilets", "size_format": "women_apparel" },
+            { "slug": "femme-maille-cachemire", "name": "Maille & cachemire", "size_format": "women_apparel" },
+            { "slug": "femme-pantalons-jeans", "name": "Pantalons & jeans", "size_format": "women_bottoms" },
+            { "slug": "femme-combinaisons", "name": "Combinaisons", "size_format": "women_apparel" },
+            { "slug": "femme-tenues-ceremonie", "name": "Cérémonie & traditionnelles (Caftans, Takchitas)", "size_format": "women_apparel" },
+            { "slug": "femme-maillots-bain", "name": "Maillots de bain", "size_format": "women_apparel" }
+          ]
+        },
+        {
+          "slug": "femme-chaussures",
+          "name": "Chaussures",
+          "size_format": "women_shoes_eu",
+          "sort_order": 2,
+          "subcategories": [
+            { "slug": "femme-bottes-bottines", "name": "Bottes & bottines", "size_format": "women_shoes_eu" },
+            { "slug": "femme-escarpins-talons", "name": "Escarpins & talons", "size_format": "women_shoes_eu" },
+            { "slug": "femme-mocassins-derbies", "name": "Mocassins & derbies", "size_format": "women_shoes_eu" },
+            { "slug": "femme-ballerines", "name": "Ballerines", "size_format": "women_shoes_eu" },
+            { "slug": "femme-sandales-nu-pieds", "name": "Sandales & nu-pieds", "size_format": "women_shoes_eu" },
+            { "slug": "femme-mules-sabots", "name": "Mules & sabots", "size_format": "women_shoes_eu" },
+            { "slug": "femme-baskets-sneakers", "name": "Baskets & sneakers", "size_format": "women_shoes_eu" }
+          ]
+        },
+        {
+          "slug": "femme-sacs",
+          "name": "Sacs & maroquinerie",
+          "size_format": "one_size",
+          "sort_order": 3,
+          "subcategories": [
+            { "slug": "femme-sacs-main", "name": "Sacs à main", "size_format": "one_size" },
+            { "slug": "femme-sacs-bandouliere", "name": "Sacs bandoulière", "size_format": "one_size" },
+            { "slug": "femme-cabas-totes", "name": "Cabas & totes", "size_format": "one_size" },
+            { "slug": "femme-pochettes", "name": "Pochettes & sacs du soir", "size_format": "one_size" },
+            { "slug": "femme-sacs-dos", "name": "Sacs à dos", "size_format": "one_size" },
+            { "slug": "femme-petite-maroquinerie", "name": "Portefeuilles & petite maroquinerie", "size_format": "one_size" }
+          ]
+        },
+        {
+          "slug": "femme-accessoires",
+          "name": "Accessoires",
+          "size_format": "one_size",
+          "sort_order": 4,
+          "subcategories": [
+            { "slug": "femme-ceintures", "name": "Ceintures", "size_format": "belts_cm" },
+            { "slug": "femme-echarpes-foulards", "name": "Écharpes & foulards", "size_format": "one_size" },
+            { "slug": "femme-lunettes-soleil", "name": "Lunettes de soleil", "size_format": "one_size" },
+            { "slug": "femme-bijoux", "name": "Bijoux", "size_format": "one_size" },
+            { "slug": "femme-montres", "name": "Montres", "size_format": "one_size" },
+            { "slug": "femme-chapeaux-casquettes", "name": "Chapeaux & casquettes", "size_format": "one_size" },
+            { "slug": "femme-gants", "name": "Gants", "size_format": "one_size" }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "homme",
+      "name": "Homme",
+      "sort_order": 2,
+      "categories": [
+        {
+          "slug": "homme-vetements",
+          "name": "Vêtements",
+          "size_format": "men_apparel",
+          "sort_order": 1,
+          "subcategories": [
+            { "slug": "homme-manteaux-vestes", "name": "Manteaux & vestes", "size_format": "men_apparel" },
+            { "slug": "homme-costumes-blazers", "name": "Costumes & blazers", "size_format": "men_tailoring_eu" },
+            { "slug": "homme-chemises", "name": "Chemises", "size_format": "men_apparel" },
+            { "slug": "homme-tshirts-polos", "name": "T-shirts & polos", "size_format": "men_apparel" },
+            { "slug": "homme-pulls-gilets", "name": "Pulls & gilets", "size_format": "men_apparel" },
+            { "slug": "homme-maille-cachemire", "name": "Maille & cachemire", "size_format": "men_apparel" },
+            { "slug": "homme-pantalons-chinos", "name": "Pantalons & chinos", "size_format": "men_bottoms" },
+            { "slug": "homme-jeans", "name": "Jeans", "size_format": "men_bottoms" },
+            { "slug": "homme-shorts", "name": "Shorts & bermudas", "size_format": "men_bottoms" },
+            { "slug": "homme-tenues-ceremonie", "name": "Cérémonie & traditionnelles (Djellabas, Jabadors)", "size_format": "men_apparel" }
+          ]
+        },
+        {
+          "slug": "homme-chaussures",
+          "name": "Chaussures",
+          "size_format": "men_shoes_eu",
+          "sort_order": 2,
+          "subcategories": [
+            { "slug": "homme-derbies-richelieus", "name": "Derbies & richelieus", "size_format": "men_shoes_eu" },
+            { "slug": "homme-mocassins", "name": "Mocassins", "size_format": "men_shoes_eu" },
+            { "slug": "homme-bottines-boots", "name": "Bottines & boots", "size_format": "men_shoes_eu" },
+            { "slug": "homme-baskets-sneakers", "name": "Baskets & sneakers", "size_format": "men_shoes_eu" },
+            { "slug": "homme-sandales-espadrilles", "name": "Sandales & espadrilles", "size_format": "men_shoes_eu" }
+          ]
+        },
+        {
+          "slug": "homme-sacs",
+          "name": "Sacs & maroquinerie",
+          "size_format": "one_size",
+          "sort_order": 3,
+          "subcategories": [
+            { "slug": "homme-sacoches-besaces", "name": "Sacoches & besaces", "size_format": "one_size" },
+            { "slug": "homme-porte-documents", "name": "Porte-documents", "size_format": "one_size" },
+            { "slug": "homme-sacs-voyage", "name": "Sacs de voyage & week-end", "size_format": "one_size" },
+            { "slug": "homme-sacs-dos", "name": "Sacs à dos", "size_format": "one_size" },
+            { "slug": "homme-petite-maroquinerie", "name": "Portefeuilles & petite maroquinerie", "size_format": "one_size" }
+          ]
+        },
+        {
+          "slug": "homme-accessoires",
+          "name": "Accessoires",
+          "size_format": "one_size",
+          "sort_order": 4,
+          "subcategories": [
+            { "slug": "homme-ceintures", "name": "Ceintures", "size_format": "belts_cm" },
+            { "slug": "homme-echarpes-foulards", "name": "Écharpes & foulards", "size_format": "one_size" },
+            { "slug": "homme-cravates-pochettes", "name": "Cravates & pochettes", "size_format": "one_size" },
+            { "slug": "homme-lunettes-soleil", "name": "Lunettes de soleil", "size_format": "one_size" },
+            { "slug": "homme-montres", "name": "Montres", "size_format": "one_size" },
+            { "slug": "homme-chapeaux-casquettes", "name": "Chapeaux & casquettes", "size_format": "one_size" },
+            { "slug": "homme-bijoux", "name": "Bijoux & boutons de manchette", "size_format": "one_size" }
+          ]
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "code": "new_with_tags",
+      "vinted_status_id": 6,
+      "label": "Neuf avec étiquette",
+      "description": "Article jamais porté, avec son étiquette d'origine et/ou son emballage d'origine.",
+      "sort_order": 1
+    },
+    {
+      "code": "new_without_tags",
+      "vinted_status_id": 1,
+      "label": "Neuf sans étiquette",
+      "description": "Article jamais porté, sans étiquette ni emballage d'origine, aucun défaut.",
+      "sort_order": 2
+    },
+    {
+      "code": "very_good",
+      "vinted_status_id": 2,
+      "label": "Très bon état",
+      "description": "Article très peu porté pouvant présenter de légères imperfections à peine visibles.",
+      "sort_order": 3
+    },
+    {
+      "code": "good",
+      "vinted_status_id": 3,
+      "label": "Bon état",
+      "description": "Article porté régulièrement mais bien entretenu, pouvant présenter des signes d'usure mineurs.",
+      "sort_order": 4
+    },
+    {
+      "code": "satisfactory",
+      "vinted_status_id": 4,
+      "label": "Satisfaisant",
+      "description": "Article porté fréquemment avec des signes d'usure visibles à mentionner et photographier.",
+      "sort_order": 5
+    }
+  ],
+  "materials": {
+    "noble": [
+      { "slug": "coton", "name": "Coton", "origin": "natural_plant", "is_noble": true, "is_featured": true, "notes": "Inclut coton biologique, coton pima et Sea Island." },
+      { "slug": "laine", "name": "Laine", "origin": "natural_animal", "is_noble": true, "is_featured": true, "notes": "Inclut laine vierge, mérinos et lambswool." },
+      { "slug": "cachemire", "name": "Cachemire", "origin": "natural_animal", "is_noble": true, "is_featured": true, "notes": "Exiger la photo de l'étiquette de composition pour valider le pourcentage." },
+      { "slug": "lin", "name": "Lin", "origin": "natural_plant", "is_noble": true, "is_featured": true, "notes": "Fibre naturelle respirante, très recherchée au climat marocain." },
+      { "slug": "soie", "name": "Soie", "origin": "natural_animal", "is_noble": true, "is_featured": true, "notes": "Ne pas confondre avec le satin (armure) ou le polyester." },
+      { "slug": "cuir", "name": "Cuir", "origin": "natural_animal", "is_noble": true, "is_featured": true, "notes": "Inclut cuir lisse, cuir pleine fleur, daim, nubuck et cuir verni." },
+      { "slug": "mohair", "name": "Mohair", "origin": "natural_animal", "is_noble": true, "is_featured": false, "notes": "Fibre de chèvre angora." },
+      { "slug": "alpaga", "name": "Alpaga", "origin": "natural_animal", "is_noble": true, "is_featured": false, "notes": "Fibre chaude et hypoallergénique." }
+    ],
+    "other_natural_and_artificial": [
+      { "slug": "viscose", "name": "Viscose", "origin": "artificial_cellulosic", "is_noble": false, "is_featured": false },
+      { "slug": "lyocell", "name": "Lyocell / Tencel", "origin": "artificial_cellulosic", "is_noble": false, "is_featured": false },
+      { "slug": "modal", "name": "Modal", "origin": "artificial_cellulosic", "is_noble": false, "is_featured": false },
+      { "slug": "chanvre", "name": "Chanvre", "origin": "natural_plant", "is_noble": false, "is_featured": false },
+      { "slug": "denim", "name": "Denim / Jean", "origin": "natural_plant", "is_noble": false, "is_featured": false },
+      { "slug": "velours", "name": "Velours", "origin": "weave_mixed", "is_noble": false, "is_featured": false },
+      { "slug": "toile", "name": "Toile / Canvas", "origin": "weave_mixed", "is_noble": false, "is_featured": false }
+    ],
+    "synthetic": [
+      { "slug": "polyester", "name": "Polyester", "origin": "synthetic", "is_noble": false, "is_featured": false },
+      { "slug": "polyamide", "name": "Polyamide / Nylon", "origin": "synthetic", "is_noble": false, "is_featured": false },
+      { "slug": "acrylique", "name": "Acrylique", "origin": "synthetic", "is_noble": false, "is_featured": false },
+      { "slug": "elasthanne", "name": "Élasthanne / Spandex", "origin": "synthetic", "is_noble": false, "is_featured": false },
+      { "slug": "similicuir", "name": "Similicuir", "origin": "synthetic", "is_noble": false, "is_featured": false },
+      { "slug": "caoutchouc", "name": "Caoutchouc", "origin": "synthetic", "is_noble": false, "is_featured": false }
+    ]
+  },
+  "size_formats": {
+    "women_apparel": {
+      "label": "Taille vêtement Femme (Lettre / FR-EU / UK)",
+      "values": [
+        "XXXS / 30 / 2",
+        "XXS / 32 / 4",
+        "XS / 34 / 6",
+        "S / 36 / 8",
+        "M / 38 / 10",
+        "L / 40 / 12",
+        "XL / 42 / 14",
+        "XXL / 44 / 16",
+        "XXXL / 46 / 18",
+        "4XL / 48 / 20",
+        "Taille unique"
+      ]
+    },
+    "women_bottoms": {
+      "label": "Taille pantalon / jean Femme (FR-EU ou W)",
+      "values": [
+        "32 (W24)",
+        "34 (W25-W26)",
+        "36 (W27)",
+        "38 (W28-W29)",
+        "40 (W30)",
+        "42 (W31-W32)",
+        "44 (W33-W34)",
+        "46 (W36)",
+        "48 (W38)"
+      ]
+    },
+    "men_apparel": {
+      "label": "Taille vêtement Homme (Lettre)",
+      "values": ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "4XL", "Taille unique"]
+    },
+    "men_tailoring_eu": {
+      "label": "Taille costume / blazer Homme (FR-EU)",
+      "values": ["44", "46", "48", "50", "52", "54", "56", "58", "60", "62"]
+    },
+    "men_bottoms": {
+      "label": "Taille pantalon / jean Homme (W / FR)",
+      "values": [
+        "W28 / FR 36",
+        "W29 / FR 38",
+        "W30 / FR 38-40",
+        "W31 / FR 40",
+        "W32 / FR 42",
+        "W33 / FR 42-44",
+        "W34 / FR 44",
+        "W36 / FR 46",
+        "W38 / FR 48",
+        "W40 / FR 50",
+        "W42 / FR 52"
+      ]
+    },
+    "women_shoes_eu": {
+      "label": "Pointure Femme (EU)",
+      "values": ["35", "35.5", "36", "36.5", "37", "37.5", "38", "38.5", "39", "39.5", "40", "40.5", "41", "41.5", "42", "43"]
+    },
+    "men_shoes_eu": {
+      "label": "Pointure Homme (EU)",
+      "values": ["38", "38.5", "39", "39.5", "40", "40.5", "41", "41.5", "42", "42.5", "43", "43.5", "44", "44.5", "45", "45.5", "46", "47"]
+    },
+    "belts_cm": {
+      "label": "Longueur ceinture (cm)",
+      "values": ["70 cm", "75 cm", "80 cm", "85 cm", "90 cm", "95 cm", "100 cm", "105 cm", "110 cm", "115 cm", "120 cm"]
+    },
+    "one_size": {
+      "label": "Taille unique",
+      "values": ["Taille unique"]
+    }
+  },
+  "required_listing_photos": [
+    {
+      "field": "photo_front_url",
+      "label": "Photo de face de l'article",
+      "required": true
+    },
+    {
+      "field": "photo_brand_tag_url",
+      "label": "Photo de l'étiquette de marque",
+      "required": true
+    },
+    {
+      "field": "photo_composition_tag_url",
+      "label": "Photo de l'étiquette de composition",
+      "required": true
+    }
+  ],
+  "cities_morocco": [
+    "Casablanca",
+    "Rabat",
+    "Marrakech",
+    "Tanger",
+    "Fès",
+    "Agadir",
+    "Meknès",
+    "Oujda",
+    "Kénitra",
+    "Tétouan",
+    "Essaouira",
+    "El Jadida",
+    "Mohammédia",
+    "Salé",
+    "Témara"
+  ]
+}
