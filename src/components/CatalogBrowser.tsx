@@ -57,21 +57,56 @@ export function CatalogBrowser() {
     );
   }, [department]);
 
-  const availableSizes = useMemo(() => {
+  const sizeGroups = useMemo(() => {
     const selectedCat = availableCategories.find((c) => c.slug === category);
     if (selectedCat && SIZE_FORMATS[selectedCat.size_format]) {
-      return SIZE_FORMATS[selectedCat.size_format].values;
+      return [
+        {
+          label: SIZE_FORMATS[selectedCat.size_format].label,
+          values: SIZE_FORMATS[selectedCat.size_format].values,
+        },
+      ];
     }
-    return Array.from(
-      new Set([
-        ...SIZE_FORMATS.men_apparel.values,
-        ...SIZE_FORMATS.women_apparel.values,
-        ...SIZE_FORMATS.men_tailoring_eu.values,
-        ...SIZE_FORMATS.kids_age.values.slice(0, 6),
-        ...SIZE_FORMATS.men_shoes_eu.values.slice(0, 8),
-      ])
-    );
-  }, [availableCategories, category]);
+
+    if (department === "femme") {
+      return [
+        { label: "Vêtements (Hauts, robes, manteaux)", values: SIZE_FORMATS.women_apparel.values },
+        { label: "Pantalons & jeans", values: SIZE_FORMATS.women_bottoms.values },
+        { label: "Chaussures (EU)", values: SIZE_FORMATS.women_shoes_eu.values },
+        { label: "Ceintures (cm)", values: SIZE_FORMATS.belts_cm.values },
+      ];
+    }
+
+    if (department === "homme") {
+      return [
+        { label: "Vêtements (Lettres)", values: SIZE_FORMATS.men_apparel.values },
+        { label: "Costumes & blazers (FR-EU)", values: SIZE_FORMATS.men_tailoring_eu.values },
+        { label: "Pantalons & jeans", values: SIZE_FORMATS.men_bottoms.values },
+        { label: "Chaussures (EU)", values: SIZE_FORMATS.men_shoes_eu.values },
+        { label: "Ceintures (cm)", values: SIZE_FORMATS.belts_cm.values },
+      ];
+    }
+
+    if (department === "enfants") {
+      return [
+        { label: "Vêtements Enfant (âge / cm)", values: SIZE_FORMATS.kids_age.values },
+        { label: "Chaussures Enfant (EU)", values: SIZE_FORMATS.kids_shoes_eu.values },
+      ];
+    }
+
+    return [
+      { label: "Vêtements Homme (Lettres)", values: SIZE_FORMATS.men_apparel.values },
+      { label: "Costumes & blazers (FR-EU)", values: SIZE_FORMATS.men_tailoring_eu.values },
+      { label: "Vêtements Femme (Lettre / FR)", values: SIZE_FORMATS.women_apparel.values },
+      { label: "Pantalons & jeans Homme", values: SIZE_FORMATS.men_bottoms.values },
+      { label: "Pantalons & jeans Femme", values: SIZE_FORMATS.women_bottoms.values },
+      { label: "Chaussures Femme (EU)", values: SIZE_FORMATS.women_shoes_eu.values },
+      { label: "Chaussures Homme (EU)", values: SIZE_FORMATS.men_shoes_eu.values },
+      { label: "Enfants (âge / cm)", values: SIZE_FORMATS.kids_age.values },
+      { label: "Chaussures Enfant (EU)", values: SIZE_FORMATS.kids_shoes_eu.values },
+      { label: "Ceintures (cm)", values: SIZE_FORMATS.belts_cm.values },
+    ];
+  }, [availableCategories, category, department]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -357,10 +392,14 @@ export function CatalogBrowser() {
                     className="field-input"
                   >
                     <option value="">Toutes les tailles</option>
-                    {availableSizes.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
+                    {sizeGroups.map((group) => (
+                      <optgroup key={group.label} label={group.label}>
+                        {group.values.map((s) => (
+                          <option key={`${group.label}-${s}`} value={s}>
+                            {s}
+                          </option>
+                        ))}
+                      </optgroup>
                     ))}
                   </select>
                 </div>
