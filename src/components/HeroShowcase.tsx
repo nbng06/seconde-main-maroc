@@ -1,131 +1,80 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useRef } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { assetPath } from "@/lib/paths";
 import { EDITORIAL_EASE, MaskedLine } from "@/components/MotionPrimitives";
 
-const SCENES = [
-  {
-    index: "01",
-    label: "Atelier",
-    image: "/images/hero-editorial.jpg",
-    alt: "Manteau en cachemire camel, chemise coton Oxford et mocassins en cuir",
-  },
-  {
-    index: "02",
-    label: "Matières",
-    image: "/images/sourcing-europe.jpg",
-    alt: "Tissu en laine vierge, cravate en soie et ciseaux de tailleur",
-  },
-  {
-    index: "03",
-    label: "Détail",
-    image: "/images/texture-cuir.jpg",
-    alt: "Mocassins en cuir box-calf tabac",
-  },
-];
-
 export function HeroShowcase() {
-  const [active, setActive] = useState(0);
-  const current = SCENES[active];
   const containerRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end start"],
   });
-  const imageY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
-  const imageScale = useTransform(scrollYProgress, [0, 1], [1, 1.06]);
+  const imageY = useTransform(scrollYProgress, [0, 1], ["0%", "10%"]);
 
   return (
     <section
       ref={containerRef}
-      className="relative overflow-hidden border-b border-[#E5E2DC] bg-[#111110]"
+      className="relative overflow-hidden border-b border-[#E5E2DC] bg-[#F3F2EE]"
     >
-      <div className="relative h-[calc(100svh-4rem)] min-h-[540px] w-full">
+      <div className="relative h-[calc(100svh-4rem)] min-h-[560px] w-full">
+        {/* Portrait homme studio épuré (façon ORLA) */}
         <motion.div
-          style={{ y: imageY, scale: imageScale }}
+          style={{ y: imageY }}
           className="absolute inset-0"
         >
-          <AnimatePresence mode="wait">
-            <motion.img
-              key={current.index}
-              src={assetPath(current.image)}
-              alt={current.alt}
-              initial={{ opacity: 0, scale: 1.04 }}
-              animate={{ opacity: 0.86, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.8, ease: EDITORIAL_EASE }}
-              className="h-full w-full object-cover object-center"
-            />
-          </AnimatePresence>
+          <img
+            src={assetPath("/images/hero-man.jpg")}
+            alt="Silhouette masculine en blazer gris anthracite, pull écru, pantalon à pinces et mocassins en daim"
+            className="h-full w-full object-cover object-[76%_top] md:object-center"
+          />
         </motion.div>
 
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111110]/82 via-[#111110]/25 to-[#111110]/10" />
+        {/* Léger voile côté gauche sur mobile pour une lisibilité parfaite */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#F3F2EE]/95 via-[#F3F2EE]/25 to-transparent md:bg-gradient-to-r md:from-[#F3F2EE]/80 md:via-[#F3F2EE]/15 md:to-transparent" />
 
-        <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-end px-5 pb-12 pt-16 md:px-8 md:pb-16">
-          <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-            <div className="max-w-2xl">
-              <h1 className="font-serif text-[clamp(3.1rem,8vw,6.2rem)] font-normal leading-[0.96] tracking-[-0.025em] text-[#FAF9F6]">
-                <MaskedLine delay={0.04}>Seconde main,</MaskedLine>
-                <MaskedLine delay={0.14} className="italic">
-                  seconde vie.
-                </MaskedLine>
-              </h1>
-              <motion.p
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.3, ease: EDITORIAL_EASE }}
-                className="mt-5 max-w-md text-sm leading-relaxed text-[#FAF9F6]/88 md:text-base"
+        {/* Typographie épurée à gauche */}
+        <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-end px-5 pb-12 pt-16 md:justify-center md:px-8 md:pb-0">
+          <div className="max-w-xl">
+            <h1 className="font-serif text-[clamp(3.1rem,7.2vw,5.9rem)] font-normal leading-[0.96] tracking-[-0.025em] text-[#111110]">
+              <MaskedLine delay={0.04}>Seconde main,</MaskedLine>
+              <MaskedLine delay={0.14} className="italic">
+                seconde vie.
+              </MaskedLine>
+            </h1>
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.3, ease: EDITORIAL_EASE }}
+              className="mt-5 max-w-md text-sm leading-relaxed text-[#4F4C47] md:text-base"
+            >
+              Les grandes pièces méritent de durer. Achetez et vendez des
+              vêtements de marque sélectionnés avec soin.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.42, ease: EDITORIAL_EASE }}
+              className="mt-8 flex flex-wrap items-center gap-3"
+            >
+              <Link
+                href="/deposer"
+                className="inline-flex items-center gap-2 rounded-full bg-[#111110] px-6 py-3 text-xs font-medium text-[#FAF9F6] transition-transform hover:-translate-y-0.5"
               >
-                Les grandes pièces méritent de durer. Achetez et vendez des
-                vêtements de marque sélectionnés avec soin.
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.42, ease: EDITORIAL_EASE }}
-                className="mt-8 flex flex-wrap items-center gap-3"
+                Commencer à vendre
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+              <Link
+                href="/comment-ca-marche"
+                className="inline-flex items-center gap-2 rounded-full border border-[#111110]/25 bg-[#FAF9F6]/70 px-6 py-3 text-xs font-medium text-[#111110] backdrop-blur-sm transition-colors hover:border-[#111110]"
               >
-                <Link
-                  href="/deposer"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#FAF9F6] px-6 py-3 text-xs font-medium text-[#111110] transition-transform hover:-translate-y-0.5"
-                >
-                  Commencer à vendre
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </Link>
-                <Link
-                  href="/comment-ca-marche"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#FAF9F6]/50 bg-[#111110]/20 px-6 py-3 text-xs font-medium text-[#FAF9F6] backdrop-blur-sm transition-colors hover:bg-[#FAF9F6]/15"
-                >
-                  Comment ça marche
-                </Link>
-              </motion.div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              {SCENES.map((scene, i) => {
-                const isSelected = i === active;
-                return (
-                  <button
-                    key={scene.index}
-                    type="button"
-                    onClick={() => setActive(i)}
-                    className={`rounded-full px-3.5 py-1.5 text-[11px] transition-colors ${
-                      isSelected
-                        ? "bg-[#FAF9F6] font-medium text-[#111110]"
-                        : "border border-[#FAF9F6]/30 text-[#FAF9F6]/80 hover:border-[#FAF9F6]/70"
-                    }`}
-                  >
-                    <span className="mr-1 opacity-60">{scene.index}</span>
-                    {scene.label}
-                  </button>
-                );
-              })}
-            </div>
+                Comment ça marche
+              </Link>
+            </motion.div>
           </div>
         </div>
       </div>

@@ -7,11 +7,19 @@ export type ConditionCode =
   | "good"
   | "satisfactory";
 
+export type TransactionMode =
+  | "Remise en main propre"
+  | "Envoi possible"
+  | "Main propre ou envoi";
+
 export interface ListingRecord {
   id: string;
+  seller_slug: string;
   seller_name: string;
+  seller_age: number;
   seller_city: string;
   seller_whatsapp: string;
+  seller_transaction_modes: TransactionMode;
   seller_verified: boolean;
   department: DepartmentSlug;
   category_slug: string;

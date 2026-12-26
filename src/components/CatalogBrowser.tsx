@@ -29,6 +29,7 @@ export function CatalogBrowser() {
   const initialDept = searchParams.get("department") || "";
   const initialMat = searchParams.get("material") || "";
   const initialBrand = searchParams.get("brand") || "";
+  const initialCity = searchParams.get("city") || "";
   const initialQ = searchParams.get("q") || "";
 
   const [query, setQuery] = useState(initialQ);
@@ -39,7 +40,7 @@ export function CatalogBrowser() {
   const [color, setColor] = useState("");
   const [condition, setCondition] = useState("");
   const [size, setSize] = useState("");
-  const [city, setCity] = useState("");
+  const [city, setCity] = useState(initialCity);
   const [maxPrice, setMaxPrice] = useState("");
   const [sort, setSort] = useState<SortMode>("newest");
   const [filtersOpen, setFiltersOpen] = useState(false);

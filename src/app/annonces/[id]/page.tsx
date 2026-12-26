@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, MessageCircle, User } from "lucide-react";
 import { DEMO_LISTINGS } from "@/data/demo-listings";
 import { CONDITION_MAP, formatMad } from "@/lib/taxonomy";
 import { buildListingWhatsAppUrl } from "@/lib/whatsapp";
@@ -8,6 +8,14 @@ import { ListingGallery } from "@/components/ListingGallery";
 
 export function generateStaticParams() {
   return DEMO_LISTINGS.map((item) => ({ id: item.id }));
+}
+
+function formatAddedDate(iso: string): string {
+  return new Intl.DateTimeFormat("fr-MA", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(iso));
 }
 
 export default async function ListingDetailPage({
@@ -33,34 +41,22 @@ export default async function ListingDetailPage({
   });
 
   const galleryItems = [
-    {
-      label: "Article de face",
-      caption: "Vue d’ensemble de la pièce",
-      url: listing.photo_front_url,
-    },
-    {
-      label: "Étiquette marque",
-      caption: "Preuve d’authenticité et taille",
-      url: listing.photo_brand_tag_url,
-    },
-    {
-      label: "Étiquette composition",
-      caption: "Preuve de la composition",
-      url: listing.photo_composition_tag_url,
-    },
+    { label: "Photo principale", url: listing.photo_front_url },
+    { label: "Étiquette marque", url: listing.photo_brand_tag_url },
+    { label: "Étiquette composition", url: listing.photo_composition_tag_url },
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-5 py-10 md:px-8 md:py-14">
+    <div className="mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-12">
       <Link
         href="/catalogue"
-        className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-[#655D54] hover:text-[#1C1917]"
+        className="inline-flex items-center gap-2 text-xs text-[#66635E] hover:text-[#111110]"
       >
         <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.6} />
         Retour au catalogue
       </Link>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-14">
+      <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-6">
           <ListingGallery
             brandName={listing.brand_name}
@@ -70,35 +66,38 @@ export default async function ListingDetailPage({
         </div>
 
         <div className="flex flex-col lg:col-span-6">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#8C6D46]">
-              {listing.brand_name}
-            </p>
-            <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-[#655D54]">
-              <MapPin className="h-3.5 w-3.5" strokeWidth={1.5} />
-              {listing.city}
-            </span>
-          </div>
+          {/* Marque cliquable */}
+          <Link
+            href={`/catalogue?brand=${listing.brand_slug}`}
+            className="w-fit text-xs font-medium uppercase tracking-[0.16em] text-[#7A5C3E] underline-offset-4 hover:underline"
+          >
+            {listing.brand_name}
+          </Link>
 
-          <h1 className="mt-3 font-serif text-3xl leading-tight text-[#1C1917] md:text-5xl">
+          <h1 className="mt-2 font-serif text-3xl leading-tight text-[#111110] md:text-5xl">
             {listing.title}
           </h1>
 
-          <p className="mt-5 font-serif text-3xl text-[#1C1917]">
+          <p className="mt-4 font-serif text-3xl tabular-nums text-[#111110]">
             {formatMad(listing.price_mad)}
           </p>
 
-          <p className="mt-5 text-sm leading-relaxed text-[#655D54]">
-            {listing.description}
-          </p>
-
-          <div className="mt-7 border-y border-[#DFD8CB] py-6">
+          {/* Informations détaillées AVANT la description */}
+          <div className="mt-6 border-y border-[#E5E2DC] py-6">
             <dl className="grid grid-cols-2 gap-x-6 gap-y-5 text-sm">
               <div>
-                <dt className="text-[10px] uppercase tracking-[0.16em] text-[#655D54]">
+                <dt className="text-[11px] uppercase tracking-[0.12em] text-[#66635E]">
+                  Taille
+                </dt>
+                <dd className="mt-1 font-medium text-[#111110]">
+                  {listing.size_label}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11px] uppercase tracking-[0.12em] text-[#66635E]">
                   Composition
                 </dt>
-                <dd className="mt-1 font-medium text-[#1C1917]">
+                <dd className="mt-1 font-medium text-[#111110]">
                   {listing.composition_percentage
                     ? `${listing.composition_percentage}% `
                     : ""}
@@ -109,70 +108,95 @@ export default async function ListingDetailPage({
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-[0.16em] text-[#655D54]">
-                  Taille
-                </dt>
-                <dd className="mt-1 font-medium text-[#1C1917]">
-                  {listing.size_label}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[10px] uppercase tracking-[0.16em] text-[#655D54]">
+                <dt className="text-[11px] uppercase tracking-[0.12em] text-[#66635E]">
                   État
                 </dt>
-                <dd className="mt-1 font-medium text-[#1C1917]">
+                <dd className="mt-1 font-medium text-[#111110]">
                   {condition?.label}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-[0.16em] text-[#655D54]">
+                <dt className="text-[11px] uppercase tracking-[0.12em] text-[#66635E]">
                   Couleur
                 </dt>
-                <dd className="mt-1 font-medium text-[#1C1917]">
+                <dd className="mt-1 font-medium text-[#111110]">
                   {listing.color}
                 </dd>
               </div>
+              <div>
+                <dt className="text-[11px] uppercase tracking-[0.12em] text-[#66635E]">
+                  Ajouté le
+                </dt>
+                <dd className="mt-1 font-medium text-[#111110]">
+                  {formatAddedDate(listing.created_at)}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11px] uppercase tracking-[0.12em] text-[#66635E]">
+                  Ville
+                </dt>
+                <dd className="mt-1 font-medium">
+                  <Link
+                    href={`/catalogue?city=${encodeURIComponent(listing.city)}`}
+                    className="text-[#111110] underline decoration-[#C9C4BA] underline-offset-4 hover:decoration-[#111110]"
+                  >
+                    {listing.city}
+                  </Link>
+                </dd>
+              </div>
               <div className="col-span-2">
-                <dt className="text-[10px] uppercase tracking-[0.16em] text-[#655D54]">
+                <dt className="text-[11px] uppercase tracking-[0.12em] text-[#66635E]">
                   Mesures à plat
                 </dt>
-                <dd className="mt-1 text-[#1C1917]">{listing.measurements}</dd>
+                <dd className="mt-1 text-[#111110]">{listing.measurements}</dd>
               </div>
             </dl>
           </div>
 
+          {/* Description placée APRÈS les caractéristiques */}
+          <div className="mt-6">
+            <p className="text-[11px] uppercase tracking-[0.12em] text-[#66635E]">
+              Description
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-[#4F4C47]">
+              {listing.description}
+            </p>
+          </div>
+
+          {/* Bouton WhatsApp sans texte superflu */}
           <div className="mt-7">
             <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-primary w-full py-4"
+              className="btn-primary w-full py-3.5"
             >
               <MessageCircle className="h-4 w-4" strokeWidth={1.6} />
               Contacter le vendeur sur WhatsApp
             </a>
-            <p className="mt-3 text-center text-[11px] text-[#655D54]">
-              Le message WhatsApp est pré-rempli avec le titre et le lien de
-              l’annonce.
-            </p>
           </div>
 
-          <div className="mt-8 border border-[#DFD8CB] bg-[#FCFAF6] p-5">
-            <div className="flex items-start gap-3">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#4A5240]" strokeWidth={1.5} />
+          {/* Vendeur mis en valeur & cliquable vers son dressing */}
+          <Link
+            href={`/vendeurs/${listing.seller_slug}`}
+            className="group mt-6 flex items-center justify-between rounded-2xl border border-[#E5E2DC] bg-white p-4 transition-colors hover:border-[#111110]"
+          >
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F2F0EB] text-[#111110]">
+                <User className="h-5 w-5" strokeWidth={1.5} />
+              </div>
               <div>
-                <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#1C1917]">
-                  Vendeur : {listing.seller_name} · {listing.seller_city}
+                <p className="text-sm font-semibold text-[#111110] group-hover:underline underline-offset-4">
+                  {listing.seller_name}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-[#655D54]">
-                  Annonce contrôlée avec les 3 photos preuves obligatoires
-                  (article de face, étiquette de marque &amp; taille, étiquette
-                  de composition). Remise en main propre recommandée à{" "}
-                  {listing.city}.
+                <p className="text-xs text-[#66635E]">
+                  {listing.seller_age} ans · {listing.seller_city} ·{" "}
+                  {listing.seller_transaction_modes}
                 </p>
               </div>
             </div>
-          </div>
+            <ArrowUpRight className="h-4 w-4 shrink-0 text-[#66635E] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#111110]" />
+          </Link>
         </div>
       </div>
     </div>

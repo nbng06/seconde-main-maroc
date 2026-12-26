@@ -141,7 +141,7 @@ export function SourcingForm() {
             type="text"
             value={budget}
             onChange={(e) => setBudget(e.target.value)}
-            placeholder="Ex. 500 MAD ou 50 €"
+            placeholder="Ex. 550 MAD"
             className="field-input"
           />
         </div>

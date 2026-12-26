@@ -56,7 +56,7 @@ export default function SourcingPage() {
             <blockquote className="mt-3 font-serif text-xl italic leading-relaxed text-[#111110] md:text-2xl">
               « Bonjour, je cherche une chemise Polo Ralph Lauren en coton
               Oxford, coupe Custom Fit, couleur blanche avec le poney
-              multicolore en taille M. J’ai un budget autour de 50 €. »
+              multicolore en taille M. J’ai un budget autour de 550 MAD. »
             </blockquote>
             <p className="mt-4 text-xs leading-relaxed text-[#66635E]">
               Pensez à préciser un maximum de détails : coupe, couleur, matière,

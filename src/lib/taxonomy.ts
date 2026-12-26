@@ -133,8 +133,12 @@ export const NOBLE_MATERIALS = [
   ...EXTRA_NOBLE_MATERIALS,
 ].sort((a, b) => a.name.localeCompare(b.name, "fr"));
 
-export const OTHER_MATERIALS = rawTaxonomy.materials.other_natural_and_artificial;
-export const SYNTHETIC_MATERIALS = rawTaxonomy.materials.synthetic;
+export const OTHER_MATERIALS = [...rawTaxonomy.materials.other_natural_and_artificial].sort(
+  (a, b) => a.name.localeCompare(b.name, "fr")
+);
+export const SYNTHETIC_MATERIALS = [...rawTaxonomy.materials.synthetic].sort(
+  (a, b) => a.name.localeCompare(b.name, "fr")
+);
 
 export const ALL_MATERIALS = [
   ...NOBLE_MATERIALS,
@@ -174,52 +178,68 @@ export const SIZE_FORMATS: Record<string, { label: string; values: string[] }> =
   },
 };
 
-export const ALL_CITIES_MOROCCO = rawTaxonomy.cities_morocco;
+export const ALL_CITIES_MOROCCO = [...rawTaxonomy.cities_morocco].sort((a, b) =>
+  a.localeCompare(b, "fr")
+);
 
 export const REQUIRED_LISTING_PHOTOS = rawTaxonomy.required_listing_photos;
 
 export const COLORS = [
-  "Noir",
+  "Beige / Écru",
   "Blanc",
-  "Écru / Beige",
-  "Gris",
-  "Bleu marine",
   "Bleu ciel",
-  "Camel / Marron",
-  "Vert",
+  "Bleu marine",
   "Bordeaux",
-  "Rose",
+  "Camel / Marron",
+  "Gris",
   "Multicolore",
-] as const;
+  "Noir",
+  "Rose",
+  "Vert",
+].sort((a, b) => a.localeCompare(b, "fr"));
 
 export const FEATURED_BRANDS: BrandOption[] = [
-  { slug: "ralph-lauren", name: "Polo Ralph Lauren", tier: "premium", featured: true },
-  { slug: "uniqlo", name: "Uniqlo", tier: "contemporary", featured: true },
-  { slug: "massimo-dutti", name: "Massimo Dutti", tier: "contemporary", featured: true },
+  { slug: "adidas", name: "Adidas", tier: "contemporary" },
+  { slug: "asics", name: "Asics", tier: "contemporary" },
+  { slug: "ba-sh", name: "ba&sh", tier: "premium" },
+  { slug: "bally", name: "Bally", tier: "premium" },
+  { slug: "barbour", name: "Barbour", tier: "premium" },
+  { slug: "boggi-milano", name: "Boggi Milano", tier: "premium" },
+  { slug: "brooks-brothers", name: "Brooks Brothers", tier: "premium" },
+  { slug: "brunello-cucinelli", name: "Brunello Cucinelli", tier: "luxury" },
+  { slug: "burberry", name: "Burberry", tier: "luxury" },
+  { slug: "carhartt", name: "Carhartt", tier: "contemporary" },
+  { slug: "claudie-pierlot", name: "Claudie Pierlot", tier: "premium" },
+  { slug: "cos", name: "COS", tier: "contemporary" },
+  { slug: "eric-bompard", name: "Éric Bompard", tier: "premium" },
+  { slug: "gerard-darel", name: "Gérard Darel", tier: "premium", featured: true },
+  { slug: "gran-sasso", name: "Gran Sasso", tier: "designer" },
+  { slug: "hugo-boss", name: "Hugo Boss", tier: "premium", featured: true },
+  { slug: "j-m-weston", name: "J.M. Weston", tier: "luxury" },
+  { slug: "lacoste", name: "Lacoste", tier: "premium" },
   { slug: "levis", name: "Levi's", tier: "premium", featured: true },
-  { slug: "max-mara", name: "Max Mara", tier: "luxury", featured: true },
-  { slug: "claudie-pierlot", name: "Claudie Pierlot", tier: "premium", featured: true },
+  { slug: "loro-piana", name: "Loro Piana", tier: "luxury" },
   { slug: "maje", name: "Maje", tier: "premium", featured: true },
-  { slug: "ba-sh", name: "ba&sh", tier: "premium", featured: true },
+  { slug: "mango", name: "Mango", tier: "contemporary" },
+  { slug: "massimo-dutti", name: "Massimo Dutti", tier: "contemporary" },
+  { slug: "max-mara", name: "Max Mara", tier: "luxury", featured: true },
+  { slug: "new-balance", name: "New Balance", tier: "contemporary" },
   { slug: "nike", name: "Nike", tier: "premium", featured: true },
   { slug: "on", name: "On", tier: "premium", featured: true },
-  { slug: "under-armour", name: "Under Armour", tier: "contemporary", featured: true },
-  { slug: "salomon", name: "Salomon", tier: "premium", featured: true },
-  { slug: "loro-piana", name: "Loro Piana", tier: "luxury" },
-  { slug: "zegna", name: "Zegna", tier: "luxury" },
-  { slug: "burberry", name: "Burberry", tier: "luxury" },
-  { slug: "brunello-cucinelli", name: "Brunello Cucinelli", tier: "luxury" },
-  { slug: "j-m-weston", name: "J.M. Weston", tier: "luxury" },
-  { slug: "gran-sasso", name: "Gran Sasso", tier: "designer" },
   { slug: "pal-zileri", name: "Pal Zileri", tier: "designer" },
-  { slug: "brooks-brothers", name: "Brooks Brothers", tier: "premium" },
-  { slug: "hugo-boss", name: "Hugo Boss", tier: "premium" },
-  { slug: "eric-bompard", name: "Éric Bompard", tier: "premium" },
-  { slug: "bally", name: "Bally", tier: "premium" },
-  { slug: "tod-s", name: "Tod's", tier: "premium" },
   { slug: "paraboot", name: "Paraboot", tier: "premium" },
-  { slug: "cos", name: "COS", tier: "contemporary" },
-];
+  { slug: "ralph-lauren", name: "Polo Ralph Lauren", tier: "premium", featured: true },
+  { slug: "salomon", name: "Salomon", tier: "premium", featured: true },
+  { slug: "sandro", name: "Sandro", tier: "premium" },
+  { slug: "sezane", name: "Sézane", tier: "premium" },
+  { slug: "the-north-face", name: "The North Face", tier: "contemporary" },
+  { slug: "tod-s", name: "Tod's", tier: "premium" },
+  { slug: "tommy-hilfiger", name: "Tommy Hilfiger", tier: "contemporary" },
+  { slug: "under-armour", name: "Under Armour", tier: "contemporary", featured: true },
+  { slug: "uniqlo", name: "Uniqlo", tier: "contemporary", featured: true },
+  { slug: "zara", name: "Zara", tier: "contemporary", featured: true },
+  { slug: "zegna", name: "Zegna", tier: "luxury" },
+].sort((a, b) => a.name.localeCompare(b.name, "fr")) as BrandOption[];
 
 export function formatMad(price: number): string {
   return new Intl.NumberFormat("fr-MA", {

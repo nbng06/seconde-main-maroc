@@ -4,13 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Heart } from "lucide-react";
-import { formatMad } from "@/lib/taxonomy";
+import { CONDITION_MAP, formatMad } from "@/lib/taxonomy";
 import { assetPath } from "@/lib/paths";
 import type { ListingRecord } from "@/lib/types";
 import { EDITORIAL_EASE } from "@/components/MotionPrimitives";
 
 export function ListingCard({ listing }: { listing: ListingRecord }) {
   const [liked, setLiked] = useState(false);
+  const condition = CONDITION_MAP[listing.condition]?.label ?? listing.condition;
 
   return (
     <motion.article
@@ -30,13 +31,7 @@ export function ListingCard({ listing }: { listing: ListingRecord }) {
           />
         </Link>
 
-        {/* Pill matière sobre */}
-        <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[#FAF9F6]/92 px-2.5 py-1 text-[10px] font-medium text-[#111110] backdrop-blur-sm">
-          {listing.primary_material_name}
-          {listing.composition_percentage ? ` ${listing.composition_percentage}%` : ""}
-        </span>
-
-        {/* Bouton favori façon Vinted */}
+        {/* Bouton favori */}
         <button
           type="button"
           onClick={() => setLiked((v) => !v)}
@@ -54,17 +49,17 @@ export function ListingCard({ listing }: { listing: ListingRecord }) {
 
       <Link href={`/annonces/${listing.id}`} className="mt-3 flex flex-col gap-0.5">
         <div className="flex items-baseline justify-between gap-2">
-          <p className="text-xs font-medium text-[#111110]">
+          <p className="truncate text-xs font-medium text-[#111110]">
             {listing.brand_name}
           </p>
-          <p className="text-xs font-semibold tabular-nums text-[#111110]">
+          <p className="shrink-0 text-xs font-semibold tabular-nums text-[#111110]">
             {formatMad(listing.price_mad)}
           </p>
         </div>
-        <p className="truncate text-[13px] text-[#66635E]">{listing.title}</p>
-        <p className="text-[11px] text-[#66635E]/80">
-          {listing.size_label} · {listing.city}
+        <p className="truncate text-[12px] text-[#66635E]">
+          {listing.size_label} · {condition}
         </p>
+        <p className="text-[11px] text-[#66635E]/80">{listing.city}</p>
       </Link>
     </motion.article>
   );

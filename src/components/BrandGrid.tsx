@@ -1,37 +1,45 @@
 import Link from "next/link";
+import { assetPath } from "@/lib/paths";
 import { Reveal } from "@/components/MotionPrimitives";
+
+interface BrandLogo {
+  slug: string;
+  name: string;
+  logo: string;
+  sizeClass: string;
+}
 
 interface BrandRow {
   label: string;
-  brands: Array<{ slug: string; name: string; style: string }>;
+  brands: BrandLogo[];
 }
 
 const BRAND_ROWS: BrandRow[] = [
   {
     label: "Homme",
     brands: [
-      { slug: "ralph-lauren", name: "Polo Ralph Lauren", style: "font-serif text-lg font-medium tracking-[0.04em]" },
-      { slug: "uniqlo", name: "UNIQLO", style: "font-sans text-lg font-semibold tracking-[0.18em]" },
-      { slug: "massimo-dutti", name: "Massimo Dutti", style: "font-serif text-xl font-normal tracking-[0.02em]" },
-      { slug: "levis", name: "Levi’s", style: "font-sans text-xl font-bold italic tracking-[-0.03em]" },
+      { slug: "ralph-lauren", name: "Polo Ralph Lauren", logo: "/brands/ralph-lauren.png", sizeClass: "max-h-5 max-w-[145px]" },
+      { slug: "hugo-boss", name: "Hugo Boss", logo: "/brands/hugo-boss.png", sizeClass: "max-h-6 max-w-[120px]" },
+      { slug: "uniqlo", name: "Uniqlo", logo: "/brands/uniqlo.png", sizeClass: "max-h-11 max-w-[44px]" },
+      { slug: "levis", name: "Levi’s", logo: "/brands/levis.png", sizeClass: "max-h-10 max-w-[100px]" },
     ],
   },
   {
     label: "Femme",
     brands: [
-      { slug: "max-mara", name: "Max Mara", style: "font-serif text-xl font-medium tracking-[0.06em]" },
-      { slug: "claudie-pierlot", name: "Claudie Pierlot", style: "font-serif text-lg tracking-[0.05em]" },
-      { slug: "maje", name: "maje", style: "font-sans text-xl lowercase tracking-[0.26em]" },
-      { slug: "ba-sh", name: "ba&sh", style: "font-serif text-xl italic tracking-[0.02em]" },
+      { slug: "max-mara", name: "Max Mara", logo: "/brands/max-mara.png", sizeClass: "max-h-6 max-w-[130px]" },
+      { slug: "gerard-darel", name: "Gérard Darel", logo: "/brands/gerard-darel.png", sizeClass: "max-h-4 max-w-[145px]" },
+      { slug: "maje", name: "Maje", logo: "/brands/maje.png", sizeClass: "max-h-9 max-w-[100px]" },
+      { slug: "zara", name: "Zara", logo: "/brands/zara.png", sizeClass: "max-h-9 max-w-[95px]" },
     ],
   },
   {
     label: "Sport",
     brands: [
-      { slug: "nike", name: "NIKE", style: "font-sans text-xl font-bold italic tracking-[0.06em]" },
-      { slug: "on", name: "On", style: "font-sans text-2xl font-semibold tracking-[-0.02em]" },
-      { slug: "under-armour", name: "Under Armour", style: "font-sans text-base font-semibold uppercase tracking-[0.14em]" },
-      { slug: "salomon", name: "SALOMON", style: "font-sans text-lg font-semibold tracking-[0.2em]" },
+      { slug: "nike", name: "Nike", logo: "/brands/nike.png", sizeClass: "max-h-8 max-w-[85px]" },
+      { slug: "on", name: "On", logo: "/brands/on.png", sizeClass: "max-h-10 max-w-[48px]" },
+      { slug: "under-armour", name: "Under Armour", logo: "/brands/under-armour.png", sizeClass: "max-h-10 max-w-[82px]" },
+      { slug: "salomon", name: "Salomon", logo: "/brands/salomon.png", sizeClass: "max-h-5 max-w-[130px]" },
     ],
   },
 ];
@@ -46,16 +54,19 @@ export function BrandGrid() {
             {row.brands.map((brand, i) => (
               <Reveal
                 key={brand.slug}
-                delay={rowIndex * 0.05 + i * 0.03}
+                delay={rowIndex * 0.04 + i * 0.03}
                 y={12}
               >
                 <Link
                   href={`/catalogue?brand=${brand.slug}`}
-                  className="flex h-24 items-center justify-center rounded-xl border border-[#E5E2DC] bg-white px-4 text-center text-[#111110] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#111110]"
+                  aria-label={brand.name}
+                  className="flex h-24 items-center justify-center rounded-xl border border-[#E5E2DC] bg-white px-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#111110]"
                 >
-                  <span className={`leading-none ${brand.style}`}>
-                    {brand.name}
-                  </span>
+                  <img
+                    src={assetPath(brand.logo)}
+                    alt={brand.name}
+                    className={`w-auto object-contain opacity-90 transition-opacity hover:opacity-100 ${brand.sizeClass}`}
+                  />
                 </Link>
               </Reveal>
             ))}
