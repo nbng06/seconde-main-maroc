@@ -39,7 +39,7 @@ const BRAND_ROWS: BrandRow[] = [
       { slug: "nike", name: "Nike", logo: "/brands/nike.png", sizeClass: "max-h-8 max-w-[85px]" },
       { slug: "on", name: "On", logo: "/brands/on.png", sizeClass: "max-h-10 max-w-[48px]" },
       { slug: "under-armour", name: "Under Armour", logo: "/brands/under-armour.png", sizeClass: "max-h-10 max-w-[82px]" },
-      { slug: "salomon", name: "Salomon", logo: "/brands/salomon.png", sizeClass: "max-h-5 max-w-[130px]" },
+      { slug: "new-balance", name: "New Balance", logo: "/brands/new-balance.png", sizeClass: "max-h-10 max-w-[88px]" },
     ],
   },
 ];
