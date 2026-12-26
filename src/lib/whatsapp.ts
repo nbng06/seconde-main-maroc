@@ -1,6 +1,6 @@
 const DEFAULT_WHATSAPP =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/[^0-9]/g, "") ||
-  "212600000000";
+  "33646371007";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||

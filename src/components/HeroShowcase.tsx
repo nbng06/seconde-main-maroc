@@ -23,6 +23,11 @@ const OUTFITS = [
     image: "/images/hero-man-british.jpg",
     alt: "Look british — veste huilée olive, col roulé gris, chino camel et bottines Chelsea",
   },
+  {
+    key: "sport",
+    image: "/images/hero-man-sport.jpg",
+    alt: "Look sport — veste technique noire, jogger anthracite et baskets running",
+  },
 ];
 
 export function HeroShowcase() {
@@ -33,52 +38,47 @@ export function HeroShowcase() {
     offset: ["start start", "end end"],
   });
 
-  // Paliers plus longs pour une vraie résistance au scroll avant chaque fondu
-  const opacity0 = useTransform(scrollYProgress, [0, 0.28, 0.42], [1, 1, 0]);
+  // 4 tenues avec paliers confortables sur 520svh pour un scroll posé et maîtrisé
+  const opacity0 = useTransform(scrollYProgress, [0, 0.2, 0.28], [1, 1, 0]);
   const opacity1 = useTransform(
     scrollYProgress,
-    [0.26, 0.40, 0.64, 0.78],
+    [0.2, 0.28, 0.48, 0.56],
     [0, 1, 1, 0]
   );
-  const opacity2 = useTransform(scrollYProgress, [0.62, 0.76, 1], [0, 1, 1]);
-  const opacities = [opacity0, opacity1, opacity2];
+  const opacity2 = useTransform(
+    scrollYProgress,
+    [0.48, 0.56, 0.74, 0.82],
+    [0, 1, 1, 0]
+  );
+  const opacity3 = useTransform(scrollYProgress, [0.74, 0.82, 1], [0, 1, 1]);
+  const opacities = [opacity0, opacity1, opacity2, opacity3];
 
   return (
     <section
       ref={trackRef}
-      className="relative h-[420svh] border-b border-[#E5E2DC]"
-      style={{
-        background:
-          "linear-gradient(to bottom, #E4E3DE 0%, #E9E8E4 50%, #F1F0EC 100%)",
-      }}
+      className="relative h-[520svh] border-b border-[#E5E2DC] bg-[#F2F1EE]"
     >
-      {/* Scène épinglée : le texte reste fixe, seule la tenue change doucement au scroll */}
-      <div
-        className="sticky top-16 h-[calc(100svh-4rem)] min-h-[540px] w-full overflow-hidden"
-        style={{
-          background:
-            "linear-gradient(to bottom, #E4E3DE 0%, #E9E8E4 50%, #F1F0EC 100%)",
-        }}
-      >
-        {/* Couches superposées avec fondu latéral invisible */}
-        <div className="absolute inset-0 md:[mask-image:linear-gradient(to_right,transparent_0%,black_24%,black_100%)] md:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_24%,black_100%)]">
+      <div className="sticky top-16 h-[calc(100svh-4rem)] min-h-[540px] w-full overflow-hidden bg-[#F2F1EE]">
+        {/* Images ancrées à droite : le masque est appliqué directement sur <img>
+            afin d'effacer complètement le bord gauche quelle que soit la largeur d'écran */}
+        <div className="absolute inset-0">
           {OUTFITS.map((outfit, idx) => (
             <motion.div
               key={outfit.key}
               style={{ opacity: opacities[idx] }}
-              className="absolute inset-0 will-change-[opacity]"
+              className="absolute inset-0 flex items-end justify-end will-change-[opacity]"
             >
               <img
                 src={assetPath(outfit.image)}
                 alt={outfit.alt}
-                className="h-full w-full object-cover object-[76%_top] md:object-contain md:object-right-bottom"
+                className="h-full w-full object-cover object-[76%_top] md:w-auto md:max-w-none md:object-contain md:[mask-image:linear-gradient(to_right,transparent_0%,transparent_12%,black_42%,black_100%)] md:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,transparent_12%,black_42%,black_100%)]"
               />
             </motion.div>
           ))}
         </div>
 
-        {/* Léger voile uniquement sur mobile pour la lisibilité du texte */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#F1F0EC]/95 via-[#F1F0EC]/25 to-transparent md:hidden" />
+        {/* Voile mobile uniquement pour la lisibilité du texte */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#F2F1EE]/95 via-[#F2F1EE]/25 to-transparent md:hidden" />
 
         {/* Contenu fixe à gauche */}
         <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-end px-5 pb-10 pt-12 md:justify-center md:px-8 md:pb-0">

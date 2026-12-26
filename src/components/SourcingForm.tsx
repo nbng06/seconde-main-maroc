@@ -7,7 +7,7 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 
 const DEFAULT_WHATSAPP =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/[^0-9]/g, "") ||
-  "212600000000";
+  "33646371007";
 
 export function SourcingForm() {
   const [name, setName] = useState("");
