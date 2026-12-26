@@ -5,6 +5,8 @@ import { DEMO_LISTINGS } from "@/data/demo-listings";
 import { CONDITION_MAP, formatMad } from "@/lib/taxonomy";
 import { buildListingWhatsAppUrl } from "@/lib/whatsapp";
 import { ListingGallery } from "@/components/ListingGallery";
+import { FavoriteButton } from "@/components/FavoriteButton";
+import { ReportListingButton } from "@/components/ReportListingButton";
 
 export function generateStaticParams() {
   return DEMO_LISTINGS.map((item) => ({ id: item.id }));
@@ -163,18 +165,21 @@ export default async function ListingDetailPage({
             </p>
           </div>
 
-          {/* Bouton WhatsApp sans texte superflu */}
-          <div className="mt-7">
+          {/* Actions principales : WhatsApp + Favori */}
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-primary w-full py-3.5"
+              className="btn-primary flex-1 py-3.5"
             >
               <MessageCircle className="h-4 w-4" strokeWidth={1.6} />
               Contacter le vendeur sur WhatsApp
             </a>
+            <FavoriteButton listingId={listing.id} />
           </div>
+
+          <ReportListingButton listingId={listing.id} />
 
           {/* Vendeur mis en valeur & cliquable vers son dressing */}
           <Link

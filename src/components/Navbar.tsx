@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, Search, X } from "lucide-react";
+import { Heart, Menu, Search, X } from "lucide-react";
+import { useFavorites } from "@/lib/favorites";
 import { EDITORIAL_EASE } from "@/components/MotionPrimitives";
 
 const NAV_LINKS = [
@@ -16,6 +17,7 @@ const NAV_LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
+  const { count: favCount } = useFavorites();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -73,8 +75,21 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Actions droite : Connexion / Inscription + Vendre */}
+        {/* Actions droite : Favoris + Connexion / Inscription + Vendre */}
         <div className="flex items-center gap-2">
+          <Link
+            href="/favoris"
+            aria-label="Favoris"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E2DC] bg-white text-[#111110] transition-colors hover:border-[#111110]"
+          >
+            <Heart className="h-4 w-4" strokeWidth={1.6} />
+            {favCount > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#111110] px-1 text-[9px] font-medium text-[#FAF9F6]">
+                {favCount}
+              </span>
+            )}
+          </Link>
+
           <Link
             href="/connexion"
             className="hidden whitespace-nowrap rounded-full border border-[#E5E2DC] bg-white px-3.5 py-2 text-xs font-medium text-[#111110] transition-colors hover:border-[#111110] sm:inline-flex"
@@ -133,6 +148,13 @@ export function Navbar() {
                     {link.label}
                   </Link>
                 ))}
+                <Link
+                  href="/mon-compte"
+                  onClick={() => setOpen(false)}
+                  className="py-1 text-[#111110]"
+                >
+                  Mon compte
+                </Link>
                 <div className="mt-2 grid grid-cols-2 gap-2.5">
                   <Link
                     href="/connexion"

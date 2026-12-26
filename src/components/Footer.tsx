@@ -44,16 +44,26 @@ export function Footer() {
         </div>
 
         <div>
-          <p className="text-xs font-medium text-[#111110]">Aide</p>
+          <p className="text-xs font-medium text-[#111110]">Compte &amp; Infos</p>
           <ul className="mt-3 space-y-2 text-sm text-[#66635E]">
             <li>
-              <Link href="/comment-ca-marche" className="hover:text-[#111110]">
-                Guide achat &amp; vente
+              <Link href="/mon-compte" className="hover:text-[#111110]">
+                Mon compte
               </Link>
             </li>
             <li>
-              <Link href="/connexion" className="hover:text-[#111110]">
-                Connexion / Inscription
+              <Link href="/favoris" className="hover:text-[#111110]">
+                Favoris
+              </Link>
+            </li>
+            <li>
+              <Link href="/cgu" className="hover:text-[#111110]">
+                Conditions générales
+              </Link>
+            </li>
+            <li>
+              <Link href="/confidentialite" className="hover:text-[#111110]">
+                Confidentialité
               </Link>
             </li>
           </ul>

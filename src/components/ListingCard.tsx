@@ -1,16 +1,17 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Heart } from "lucide-react";
 import { CONDITION_MAP, formatMad } from "@/lib/taxonomy";
 import { assetPath } from "@/lib/paths";
+import { useFavorites } from "@/lib/favorites";
 import type { ListingRecord } from "@/lib/types";
 import { EDITORIAL_EASE } from "@/components/MotionPrimitives";
 
 export function ListingCard({ listing }: { listing: ListingRecord }) {
-  const [liked, setLiked] = useState(false);
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const liked = isFavorite(listing.id);
   const condition = CONDITION_MAP[listing.condition]?.label ?? listing.condition;
 
   return (
@@ -34,7 +35,7 @@ export function ListingCard({ listing }: { listing: ListingRecord }) {
         {/* Bouton favori */}
         <button
           type="button"
-          onClick={() => setLiked((v) => !v)}
+          onClick={() => toggleFavorite(listing.id)}
           aria-label={liked ? "Retirer des favoris" : "Ajouter aux favoris"}
           className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#FAF9F6]/92 text-[#111110] backdrop-blur-sm transition-transform hover:scale-105 active:scale-95"
         >
