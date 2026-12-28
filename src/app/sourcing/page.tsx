@@ -1,4 +1,5 @@
 import { SourcingForm } from "@/components/SourcingForm";
+import { SourcingAvailableCarousel } from "@/components/SourcingAvailableCarousel";
 import { assetPath } from "@/lib/paths";
 import { Reveal } from "@/components/MotionPrimitives";
 
@@ -19,7 +20,7 @@ export default function SourcingPage() {
           className="h-72 w-full object-cover opacity-55 md:h-96"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#111110]/85 via-[#111110]/30 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 mx-auto max-w-4xl px-5 pb-10 md:px-8">
+        <div className="absolute inset-x-0 bottom-0 mx-auto max-w-5xl px-5 pb-10 md:px-8">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#FAF9F6]/80">
             Sur demande
           </p>
@@ -29,11 +30,11 @@ export default function SourcingPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-4xl px-5 py-14 md:px-8 md:py-20 space-y-12">
+      <div className="mx-auto max-w-5xl px-5 py-14 md:px-8 md:py-20 space-y-16">
         {/* Explication humaine */}
         <Reveal>
-          <div className="space-y-4 text-sm leading-relaxed text-[#66635E] md:text-base">
-            <p className="text-[#111110] font-medium">
+          <div className="max-w-3xl space-y-4 text-sm leading-relaxed text-[#66635E] md:text-base">
+            <p className="font-medium text-[#111110]">
               Certains modèles sont introuvables en magasin ici, ou affichés à
               des prix hors de portée.
             </p>
@@ -47,9 +48,14 @@ export default function SourcingPage() {
           </div>
         </Reveal>
 
+        {/* Sélection déjà sourcée & disponible */}
+        <Reveal>
+          <SourcingAvailableCarousel />
+        </Reveal>
+
         {/* Exemple concret */}
         <Reveal>
-          <div className="rounded-2xl border border-[#E5E2DC] bg-[#F2F0EB]/70 p-6 md:p-8">
+          <div className="max-w-4xl rounded-2xl border border-[#E5E2DC] bg-[#F2F0EB]/70 p-6 md:p-8">
             <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#66635E]">
               Exemple de demande précise
             </p>
@@ -68,7 +74,7 @@ export default function SourcingPage() {
 
         {/* Formulaire allégé */}
         <Reveal>
-          <div>
+          <div className="max-w-4xl">
             <h2 className="mb-4 font-serif text-3xl text-[#111110]">
               Prêt à nous confier une envie ?
             </h2>
