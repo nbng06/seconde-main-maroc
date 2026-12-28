@@ -12,12 +12,11 @@ interface AvailablePiece {
   id: string;
   brand: string;
   title: string;
-  details: string[];
   condition: string;
+  metaLine?: string;
+  sizeLine: string;
   image: string;
   imageClassName?: string;
-  note?: string;
-  isMacro?: boolean;
 }
 
 const AVAILABLE_PIECES: AvailablePiece[] = [
@@ -25,69 +24,66 @@ const AVAILABLE_PIECES: AvailablePiece[] = [
     id: "pal-zileri-loro-piana",
     brand: "Pal Zileri",
     title: "Manteau camel — Tissu Loro Piana",
-    details: ["100 % laine", "Coupe droite"],
     condition: "Excellent état",
+    metaLine: "100 % laine · Pièce rare",
+    sizeLine: "Taille M · Mesures sur demande",
     image: "/images/sourcing-pal-zileri.jpg",
-    note: "Pièce rare · prix sur demande",
   },
   {
     id: "on-cloudsurfer-max",
     brand: "On",
     title: "Cloudsurfer Max blanche",
-    details: ["Running / quotidien", "Coloris blanc"],
     condition: "Excellent état",
+    sizeLine: "Taille 43",
     image: "/images/sourcing-on-cloudsurfer.jpg",
-    note: "Taille et prix sur WhatsApp",
   },
   {
     id: "hugo-boss-trousers",
     brand: "Hugo Boss",
     title: "Pantalon fuselé gris",
-    details: ["100 % laine", "Style tailleur"],
     condition: "Très bon état",
+    metaLine: "100 % laine",
+    sizeLine: "Taille 42 · Mesures sur demande",
     image: "/images/sourcing-boss-trousers.jpg",
-    note: "Mesures sur demande",
   },
   {
     id: "boggi-milano-shirt",
     brand: "Boggi Milano",
     title: "Chemise blanche",
-    details: ["Taille M", "Coloris blanc"],
     condition: "Très bon état",
+    sizeLine: "Taille M · Mesures sur demande",
     image: "/images/texture-oxford.jpg",
-    isMacro: true,
-    note: "Photos réelles sur WhatsApp",
   },
   {
     id: "polo-rl-shirt",
     brand: "Polo Ralph Lauren",
     title: "Chemise blanche",
-    details: ["Taille M", "Coloris blanc"],
     condition: "Très bon état",
+    sizeLine: "Taille M · Mesures sur demande",
     image: "/images/texture-oxford.jpg",
     imageClassName: "brightness-95 contrast-105 scale-105",
-    isMacro: true,
-    note: "Photos réelles sur WhatsApp",
   },
   {
     id: "polo-rl-sport-zip",
     brand: "Polo Ralph Lauren Sport",
     title: "Veste zippée à capuche grise",
-    details: ["Sport / casual", "Coloris gris"],
     condition: "Très bon état",
+    sizeLine: "Mesures sur demande",
     image: "/images/texture-laine.jpg",
     imageClassName: "brightness-110 saturate-50",
-    isMacro: true,
-    note: "Photos réelles sur WhatsApp",
   },
 ];
 
 function buildPieceWhatsAppUrl(piece: AvailablePiece): string {
+  const details = [piece.metaLine, piece.sizeLine, piece.condition]
+    .filter(Boolean)
+    .join(" · ");
+
   const message = [
     `Bonjour Sahla,`,
     `Je suis intéressé(e) par la pièce disponible dans la sélection Sourcing :`,
     `• ${piece.brand} — ${piece.title}`,
-    `• ${piece.details.join(" · ")} (${piece.condition})`,
+    `• ${details}`,
     `Pouvez-vous m’envoyer les photos réelles, les mesures et le prix en MAD ?`,
   ].join("\n");
 
@@ -152,11 +148,6 @@ export function SourcingAvailableCarousel() {
                 alt={`${piece.brand} — ${piece.title}`}
                 className={`h-full w-full object-cover transition-transform duration-500 ease-out hover:scale-105 ${piece.imageClassName ?? ""}`}
               />
-              {piece.isMacro && (
-                <span className="absolute bottom-3 left-3 rounded-full bg-[#FAF9F6]/90 px-2.5 py-1 text-[10px] font-medium tracking-wide text-[#111110] backdrop-blur-sm">
-                  Aperçu matière
-                </span>
-              )}
             </div>
 
             <div className="flex flex-1 flex-col p-4">
@@ -173,13 +164,13 @@ export function SourcingAvailableCarousel() {
                 {piece.title}
               </h3>
 
-              <p className="mt-1.5 text-xs text-[#66635E]">
-                {piece.details.join(" · ")}
-              </p>
-
-              {piece.note && (
-                <p className="mt-2 text-[11px] text-[#8E8A82]">{piece.note}</p>
+              {piece.metaLine && (
+                <p className="mt-1.5 text-xs text-[#66635E]">{piece.metaLine}</p>
               )}
+
+              <p className={`${piece.metaLine ? "mt-1" : "mt-1.5"} text-xs text-[#66635E]`}>
+                {piece.sizeLine}
+              </p>
 
               <div className="mt-auto pt-4">
                 <a

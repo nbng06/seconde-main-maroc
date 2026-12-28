@@ -159,6 +159,21 @@ export default function ConnexionPage() {
               ? "Se connecter"
               : "Créer mon compte"}
         </button>
+
+        <p className="pt-1 text-center text-[11px] leading-relaxed text-[#66635E]">
+          En continuant, vous acceptez nos{" "}
+          <Link href="/cgu" className="underline underline-offset-2 text-[#111110]">
+            CGU
+          </Link>{" "}
+          et notre{" "}
+          <Link
+            href="/confidentialite"
+            className="underline underline-offset-2 text-[#111110]"
+          >
+            politique de confidentialité
+          </Link>{" "}
+          (loi 09-08).
+        </p>
       </form>
     </div>
   );

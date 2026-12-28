@@ -55,6 +55,18 @@ export default function ConfidentialitePage() {
             ou via notre contact WhatsApp.
           </p>
         </section>
+
+        <section>
+          <h2 className="font-serif text-2xl text-[#111110]">
+            5. Protection des données (Loi 09-08)
+          </h2>
+          <p className="mt-2">
+            Conformément à la loi n° 09-08 relative à la protection des
+            personnes physiques à l’égard du traitement des données à caractère
+            personnel au Maroc, vous disposez d’un droit d’accès, de
+            rectification et d’opposition sur les données vous concernant.
+          </p>
+        </section>
       </div>
     </div>
   );

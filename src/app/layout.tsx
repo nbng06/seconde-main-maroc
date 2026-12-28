@@ -5,9 +5,45 @@ import { Footer } from "@/components/Footer";
 import { SmoothScroll } from "@/components/SmoothScroll";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
+      "https://nbng06.github.io/seconde-main-maroc"
+  ),
   title: "Sahla — Seconde main, seconde vie",
   description:
-    "Vêtements de marque originaux et belles matières au Maroc. Chaque annonce inclut les photos des étiquettes de marque et de composition.",
+    "Vêtements de marque et belles matières au Maroc, avec sourcing sur demande depuis l’Europe. Chaque annonce inclut les photos des étiquettes de marque et de composition.",
+  keywords: [
+    "seconde main Maroc",
+    "vêtements de marque Maroc",
+    "friperie de marque Maroc",
+    "lbal de marque",
+    "hwayej marka",
+    "sourcing Europe Maroc",
+    "Sahla",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "fr_MA",
+    siteName: "Sahla",
+    title: "Sahla — Seconde main, seconde vie",
+    description:
+      "Vêtements de marque et belles matières au Maroc, avec sourcing sur demande depuis l’Europe.",
+    images: [
+      {
+        url: "/images/sourcing-pal-zileri.jpg",
+        width: 900,
+        height: 1200,
+        alt: "Sahla — Seconde main de marque au Maroc",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sahla — Seconde main, seconde vie",
+    description:
+      "Vêtements de marque et belles matières au Maroc, avec sourcing sur demande depuis l’Europe.",
+    images: ["/images/sourcing-pal-zileri.jpg"],
+  },
 };
 
 export default function RootLayout({
