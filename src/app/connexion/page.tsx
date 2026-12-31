@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { CheckCircle2, AlertCircle, Eye, EyeOff } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { CheckCircle2, AlertCircle, Eye, EyeOff, LogOut } from "lucide-react";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import { useAuth } from "@/lib/use-auth";
 
 function getEmailRedirectUrl(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
@@ -16,6 +18,8 @@ function getEmailRedirectUrl(): string {
 }
 
 export default function ConnexionPage() {
+  const router = useRouter();
+  const { user, firstName, signOut } = useAuth();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -25,35 +29,14 @@ export default function ConnexionPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [connectedEmail, setConnectedEmail] = useState<string | null>(null);
 
-  useEffect(() => {
-    const supabase = getSupabaseClient();
-    if (!supabase) return;
-
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session?.user?.email) {
-        setConnectedEmail(data.session.user.email);
-      }
-    });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      if (session?.user?.email) {
-        setConnectedEmail(session.user.email);
-        if (event === "SIGNED_IN") {
-          setMessage("Votre adresse e-mail est confirmée. Bienvenue sur Sahla !");
-        }
-      } else {
-        setConnectedEmail(null);
-      }
-    });
-
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, []);
+  async function handleSignOut() {
+    await signOut();
+    setMessage(null);
+    setError(null);
+    setPassword("");
+    setConfirmPassword("");
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -77,13 +60,12 @@ export default function ConnexionPage() {
       }
 
       if (mode === "login") {
-        const { data, error: err } = await supabase.auth.signInWithPassword({
+        const { error: err } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
         if (err) throw err;
-        setConnectedEmail(data.user?.email ?? email);
-        setMessage("Connexion réussie.");
+        router.push("/mon-compte");
       } else {
         const { error: err } = await supabase.auth.signUp({
           email,
@@ -116,36 +98,44 @@ export default function ConnexionPage() {
           Sahla
         </Link>
         <h1 className="mt-4 font-serif text-3xl text-[#111110]">
-          {connectedEmail
-            ? "Compte actif"
+          {user
+            ? `Bonjour ${firstName}`
             : mode === "login"
               ? "Content de te revoir"
               : "Créer un compte"}
         </h1>
         <p className="mt-2 text-sm text-[#66635E]">
-          {connectedEmail
-            ? `Connecté avec ${connectedEmail}`
+          {user
+            ? user.email
             : mode === "login"
               ? "Connecte-toi pour gérer tes annonces et tes demandes."
               : "Rejoins Sahla pour vendre ou sauvegarder tes pièces."}
         </p>
       </div>
 
-      {connectedEmail ? (
+      {user ? (
         <div className="mt-8 space-y-4 rounded-2xl border border-[#E5E2DC] bg-white p-6 text-center md:p-8">
           <div className="flex items-start gap-2.5 rounded-xl border border-[#E5E2DC] bg-[#F2F0EB] p-4 text-left text-xs text-[#111110]">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
-              {message ?? "Vous êtes bien connecté(e) à votre compte Sahla."}
+              Vous êtes bien connecté(e) à votre compte Sahla.
             </span>
           </div>
-          <div className="flex flex-col gap-2.5 pt-2 sm:flex-row">
-            <Link href="/mon-compte" className="btn-primary flex-1 justify-center">
-              Mon compte
+          <div className="flex flex-col gap-2.5 pt-1">
+            <Link href="/mon-compte" className="btn-primary w-full justify-center">
+              Accéder à mon compte
             </Link>
-            <Link href="/catalogue" className="btn-secondary flex-1 justify-center">
+            <Link href="/catalogue" className="btn-secondary w-full justify-center">
               Voir le catalogue
             </Link>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="mt-1 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#E5E2DC] py-2.5 text-xs font-medium text-[#66635E] transition-colors hover:border-[#8B2635]/50 hover:text-[#8B2635]"
+            >
+              <LogOut className="h-3.5 w-3.5" strokeWidth={1.6} />
+              Se déconnecter
+            </button>
           </div>
         </div>
       ) : (

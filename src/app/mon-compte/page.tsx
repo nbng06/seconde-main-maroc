@@ -1,20 +1,49 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { CheckCircle2, Heart, Plus, Trash2 } from "lucide-react";
-import { ALL_CITIES_MOROCCO, formatMad } from "@/lib/taxonomy";
+import { useRouter } from "next/navigation";
+import {
+  CheckCircle2,
+  ExternalLink,
+  Heart,
+  LogOut,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react";
+import { ALL_CITIES_MOROCCO, CONDITIONS, formatMad } from "@/lib/taxonomy";
 import { DEMO_LISTINGS } from "@/data/demo-listings";
 import { useFavorites } from "@/lib/favorites";
+import { useAuth } from "@/lib/use-auth";
+import { getSupabaseClient } from "@/lib/supabase/client";
 import { assetPath } from "@/lib/paths";
+import type { ConditionCode } from "@/lib/types";
 
 type ListingState = "active" | "reserved" | "sold";
+
+const STATE_META: Record<ListingState, { label: string; className: string }> = {
+  active: { label: "Disponible", className: "bg-[#EFECE6] text-[#111110]" },
+  reserved: { label: "Réservée", className: "bg-[#F5EEDB] text-[#7A5B1F]" },
+  sold: { label: "Vendue", className: "bg-[#E9E7E2] text-[#66635E]" },
+};
+
+const TRANSACTION_OPTIONS = [
+  { value: "hand_delivery", label: "Remise en main propre" },
+  { value: "shipping", label: "Envoi possible" },
+  { value: "both", label: "Main propre ou envoi" },
+] as const;
 
 interface MyItem {
   id: string;
   brand: string;
   title: string;
   price: number;
+  size: string;
+  condition: ConditionCode;
+  city: string;
   image: string;
   state: ListingState;
 }
@@ -24,35 +53,128 @@ const INITIAL_ITEMS: MyItem[] = DEMO_LISTINGS.slice(0, 3).map((l) => ({
   brand: l.brand_name,
   title: l.title,
   price: l.price_mad,
+  size: l.size_label,
+  condition: l.condition,
+  city: l.city,
   image: l.photo_front_url,
   state: "active",
 }));
 
 export default function MonComptePage() {
+  const router = useRouter();
   const { count: favCount } = useFavorites();
+  const { user, profile, firstName, signOut, refreshProfile } = useAuth();
+
   const [name, setName] = useState("Karim B.");
-  const [age, setAge] = useState("34");
+  const [age, setAge] = useState("");
   const [city, setCity] = useState("Casablanca");
-  const [whatsapp, setWhatsapp] = useState("+212 6 00 00 00 01");
-  const [mode, setMode] = useState("Main propre ou envoi");
-  const [saved, setSaved] = useState(false);
+  const [whatsapp, setWhatsapp] = useState("");
+  const [mode, setMode] = useState<"hand_delivery" | "shipping" | "both">("both");
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
+  const [profileError, setProfileError] = useState<string | null>(null);
 
   const [items, setItems] = useState<MyItem[]>(INITIAL_ITEMS);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [editingItem, setEditingItem] = useState<MyItem | null>(null);
 
-  function saveProfile(e: FormEvent) {
+  useEffect(() => {
+    if (!profile) return;
+    setName(profile.full_name || "");
+    setAge(profile.age ? String(profile.age) : "");
+    setCity(profile.city || "Casablanca");
+    setWhatsapp(profile.phone_number || "");
+    setMode(profile.transaction_mode || "both");
+  }, [profile]);
+
+  useEffect(() => {
+    if (!openMenuId) return;
+    const onClickOutside = () => setOpenMenuId(null);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenMenuId(null);
+    };
+    window.addEventListener("click", onClickOutside);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("click", onClickOutside);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openMenuId]);
+
+  useEffect(() => {
+    if (!editingItem) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setEditingItem(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [editingItem]);
+
+  async function saveProfile(e: FormEvent) {
     e.preventDefault();
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+    setSavedMessage(null);
+    setProfileError(null);
+    setSavingProfile(true);
+
+    try {
+      const supabase = getSupabaseClient();
+      if (supabase && user) {
+        const parsedAge = age.trim() ? Number(age.trim()) : null;
+        const { error } = await supabase
+          .from("profiles")
+          .update({
+            full_name: name.trim() || null,
+            age:
+              parsedAge && parsedAge >= 16 && parsedAge <= 120
+                ? parsedAge
+                : null,
+            city,
+            phone_number: whatsapp.trim() || null,
+            transaction_mode: mode,
+          })
+          .eq("id", user.id);
+        if (error) throw error;
+        await refreshProfile();
+        setSavedMessage("Profil mis à jour.");
+      } else {
+        setSavedMessage("Modifications enregistrées localement.");
+      }
+      setTimeout(() => setSavedMessage(null), 3500);
+    } catch (err) {
+      setProfileError(
+        err instanceof Error
+          ? err.message
+          : "Impossible d’enregistrer les modifications."
+      );
+    } finally {
+      setSavingProfile(false);
+    }
+  }
+
+  async function handleSignOut() {
+    await signOut();
+    router.push("/");
   }
 
   function updateState(id: string, state: ListingState) {
     setItems((prev) =>
       prev.map((item) => (item.id === id ? { ...item, state } : item))
     );
+    setOpenMenuId(null);
   }
 
   function removeItem(id: string) {
     setItems((prev) => prev.filter((item) => item.id !== id));
+    setOpenMenuId(null);
+  }
+
+  function saveEditedItem(e: FormEvent) {
+    e.preventDefault();
+    if (!editingItem) return;
+    setItems((prev) =>
+      prev.map((item) => (item.id === editingItem.id ? editingItem : item))
+    );
+    setEditingItem(null);
   }
 
   return (
@@ -60,13 +182,16 @@ export default function MonComptePage() {
       <div className="flex flex-col justify-between gap-4 border-b border-[#E5E2DC] pb-6 sm:flex-row sm:items-end">
         <div>
           <h1 className="font-serif text-4xl text-[#111110] md:text-5xl">
-            Mon compte
+            {user ? `Bonjour ${firstName}` : "Mon compte"}
           </h1>
           <p className="mt-1 text-sm text-[#66635E]">
-            Gérez votre profil et vos annonces en un endroit.
+            {user?.email
+              ? `${user.email} · Gérez votre profil et vos annonces.`
+              : "Gérez votre profil et vos annonces en un endroit."}
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+
+        <div className="flex flex-wrap items-center gap-2">
           <Link href="/favoris" className="btn-secondary px-4 py-2 text-xs">
             <Heart className="h-3.5 w-3.5" />
             Favoris ({favCount})
@@ -75,6 +200,23 @@ export default function MonComptePage() {
             <Plus className="h-3.5 w-3.5" />
             Vendre
           </Link>
+          {user ? (
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E2DC] bg-white px-4 py-2 text-xs font-medium text-[#66635E] transition-colors hover:border-[#8B2635]/50 hover:text-[#8B2635]"
+            >
+              <LogOut className="h-3.5 w-3.5" strokeWidth={1.6} />
+              Déconnexion
+            </button>
+          ) : (
+            <Link
+              href="/connexion"
+              className="btn-secondary px-4 py-2 text-xs"
+            >
+              Connexion
+            </Link>
+          )}
         </div>
       </div>
 
@@ -94,6 +236,7 @@ export default function MonComptePage() {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
+              placeholder="Ex. Youssef M."
               className="field-input"
             />
           </div>
@@ -108,6 +251,7 @@ export default function MonComptePage() {
               max={99}
               value={age}
               onChange={(e) => setAge(e.target.value)}
+              placeholder="Optionnel"
               className="field-input"
             />
           </div>
@@ -137,6 +281,7 @@ export default function MonComptePage() {
               type="tel"
               value={whatsapp}
               onChange={(e) => setWhatsapp(e.target.value)}
+              placeholder="+212 6 00 00 00 00"
               className="field-input"
             />
           </div>
@@ -147,26 +292,38 @@ export default function MonComptePage() {
             <select
               id="acc-mode"
               value={mode}
-              onChange={(e) => setMode(e.target.value)}
+              onChange={(e) =>
+                setMode(
+                  e.target.value as "hand_delivery" | "shipping" | "both"
+                )
+              }
               className="field-input"
             >
-              <option value="Remise en main propre">Remise en main propre</option>
-              <option value="Envoi possible">Envoi possible</option>
-              <option value="Main propre ou envoi">Main propre ou envoi</option>
+              {TRANSACTION_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
             </select>
           </div>
 
-          <div className="flex items-center justify-between gap-4 pt-2 sm:col-span-2">
-            {saved ? (
+          <div className="flex flex-col items-start justify-between gap-3 pt-2 sm:col-span-2 sm:flex-row sm:items-center">
+            {profileError ? (
+              <span className="text-xs text-[#8B2635]">{profileError}</span>
+            ) : savedMessage ? (
               <span className="inline-flex items-center gap-1.5 text-xs text-[#111110]">
                 <CheckCircle2 className="h-4 w-4" />
-                Modifications enregistrées localement.
+                {savedMessage}
               </span>
             ) : (
               <span />
             )}
-            <button type="submit" className="btn-primary px-6 py-2.5 text-xs">
-              Enregistrer
+            <button
+              type="submit"
+              disabled={savingProfile}
+              className="btn-primary px-6 py-2.5 text-xs"
+            >
+              {savingProfile ? "Enregistrement…" : "Enregistrer"}
             </button>
           </div>
         </form>
@@ -191,61 +348,318 @@ export default function MonComptePage() {
             </Link>
           </div>
         ) : (
-          <div className="divide-y divide-[#E5E2DC] overflow-hidden rounded-2xl border border-[#E5E2DC] bg-white">
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="flex items-center gap-3.5">
-                  <Link
-                    href={`/annonces/${item.id}`}
-                    className="h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-[#F2F0EB]"
-                  >
-                    <img
-                      src={assetPath(item.image)}
-                      alt={item.title}
-                      className="h-full w-full object-cover"
-                    />
-                  </Link>
-                  <div>
-                    <p className="text-xs font-medium text-[#111110]">
-                      {item.brand}
-                    </p>
-                    <p className="text-sm text-[#66635E]">{item.title}</p>
-                    <p className="text-xs font-semibold tabular-nums text-[#111110]">
-                      {formatMad(item.price)}
-                    </p>
+          <div className="divide-y divide-[#E5E2DC] rounded-2xl border border-[#E5E2DC] bg-white">
+            {items.map((item) => {
+              const meta = STATE_META[item.state];
+              const menuOpen = openMenuId === item.id;
+
+              return (
+                <div
+                  key={item.id}
+                  className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <Link
+                      href={`/annonces/${item.id}`}
+                      className="h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-[#F2F0EB]"
+                    >
+                      <img
+                        src={assetPath(item.image)}
+                        alt={item.title}
+                        className="h-full w-full object-cover"
+                      />
+                    </Link>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#111110]">
+                          {item.brand}
+                        </p>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${meta.className}`}
+                        >
+                          {meta.label}
+                        </span>
+                      </div>
+                      <p className="truncate text-sm text-[#66635E]">
+                        {item.title}
+                      </p>
+                      <p className="text-xs font-semibold tabular-nums text-[#111110]">
+                        {formatMad(item.price)}
+                        <span className="ml-2 font-normal text-[#8E8A82]">
+                          {item.size} · {item.city}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="relative flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setEditingItem(item)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E2DC] bg-white px-3.5 py-2 text-xs font-medium text-[#111110] transition-colors hover:border-[#111110]"
+                    >
+                      <Pencil className="h-3.5 w-3.5" strokeWidth={1.6} />
+                      Modifier
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setOpenMenuId(menuOpen ? null : item.id);
+                      }}
+                      aria-label={`Plus d’actions pour ${item.title}`}
+                      aria-expanded={menuOpen}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E2DC] bg-white text-[#111110] transition-colors hover:border-[#111110]"
+                    >
+                      <MoreHorizontal className="h-4 w-4" strokeWidth={1.7} />
+                    </button>
+
+                    {menuOpen && (
+                      <div
+                        onClick={(e) => e.stopPropagation()}
+                        role="menu"
+                        className="absolute right-0 top-11 z-30 w-52 overflow-hidden rounded-xl border border-[#E5E2DC] bg-white py-1.5 shadow-lg"
+                      >
+                        <Link
+                          href={`/annonces/${item.id}`}
+                          onClick={() => setOpenMenuId(null)}
+                          className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-[#111110] hover:bg-[#FAF9F6]"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5 text-[#66635E]" />
+                          Voir l’annonce
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingItem(item);
+                            setOpenMenuId(null);
+                          }}
+                          className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-[#111110] hover:bg-[#FAF9F6]"
+                        >
+                          <Pencil className="h-3.5 w-3.5 text-[#66635E]" />
+                          Modifier l’annonce
+                        </button>
+
+                        <div className="my-1 border-t border-[#E5E2DC]" />
+                        <p className="px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[#8E8A82]">
+                          Statut
+                        </p>
+                        {(["active", "reserved", "sold"] as ListingState[]).map(
+                          (st) => (
+                            <button
+                              key={st}
+                              type="button"
+                              onClick={() => updateState(item.id, st)}
+                              className={`flex w-full items-center justify-between px-3.5 py-1.5 text-left text-xs hover:bg-[#FAF9F6] ${
+                                item.state === st
+                                  ? "font-medium text-[#111110]"
+                                  : "text-[#66635E]"
+                              }`}
+                            >
+                              <span>{STATE_META[st].label}</span>
+                              {item.state === st && (
+                                <CheckCircle2 className="h-3.5 w-3.5 text-[#111110]" />
+                              )}
+                            </button>
+                          )
+                        )}
+
+                        <div className="my-1 border-t border-[#E5E2DC]" />
+                        <button
+                          type="button"
+                          onClick={() => removeItem(item.id)}
+                          className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-[#8B2635] hover:bg-[#FDF3F4]"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Supprimer
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
-
-                <div className="flex items-center gap-2">
-                  <select
-                    aria-label={`Statut de ${item.title}`}
-                    value={item.state}
-                    onChange={(e) =>
-                      updateState(item.id, e.target.value as ListingState)
-                    }
-                    className="field-input w-auto py-1.5 text-xs"
-                  >
-                    <option value="active">Disponible</option>
-                    <option value="reserved">Réservée</option>
-                    <option value="sold">Vendue</option>
-                  </select>
-                  <button
-                    type="button"
-                    onClick={() => removeItem(item.id)}
-                    aria-label={`Supprimer ${item.title}`}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E2DC] text-[#66635E] hover:border-[#8B2635] hover:text-[#8B2635]"
-                  >
-                    <Trash2 className="h-4 w-4" strokeWidth={1.6} />
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>
+
+      {/* Modale de modification d'annonce */}
+      {editingItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#111110]/45 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Modifier l’annonce"
+          onClick={() => setEditingItem(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-2xl border border-[#E5E2DC] bg-white p-6 md:p-7"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-serif text-2xl text-[#111110]">
+                Modifier l’annonce
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditingItem(null)}
+                aria-label="Fermer"
+                className="text-[#66635E] hover:text-[#111110]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={saveEditedItem} className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="edit-brand" className="field-label">
+                  Marque
+                </label>
+                <input
+                  id="edit-brand"
+                  type="text"
+                  required
+                  value={editingItem.brand}
+                  onChange={(e) =>
+                    setEditingItem({ ...editingItem, brand: e.target.value })
+                  }
+                  className="field-input"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="edit-price" className="field-label">
+                  Prix (MAD)
+                </label>
+                <input
+                  id="edit-price"
+                  type="number"
+                  min={1}
+                  required
+                  value={editingItem.price}
+                  onChange={(e) =>
+                    setEditingItem({
+                      ...editingItem,
+                      price: Number(e.target.value) || 0,
+                    })
+                  }
+                  className="field-input"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="edit-title" className="field-label">
+                  Titre
+                </label>
+                <input
+                  id="edit-title"
+                  type="text"
+                  required
+                  value={editingItem.title}
+                  onChange={(e) =>
+                    setEditingItem({ ...editingItem, title: e.target.value })
+                  }
+                  className="field-input"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="edit-size" className="field-label">
+                  Taille
+                </label>
+                <input
+                  id="edit-size"
+                  type="text"
+                  required
+                  value={editingItem.size}
+                  onChange={(e) =>
+                    setEditingItem({ ...editingItem, size: e.target.value })
+                  }
+                  className="field-input"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="edit-condition" className="field-label">
+                  État
+                </label>
+                <select
+                  id="edit-condition"
+                  value={editingItem.condition}
+                  onChange={(e) =>
+                    setEditingItem({
+                      ...editingItem,
+                      condition: e.target.value as ConditionCode,
+                    })
+                  }
+                  className="field-input"
+                >
+                  {CONDITIONS.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="edit-city" className="field-label">
+                  Ville
+                </label>
+                <select
+                  id="edit-city"
+                  value={editingItem.city}
+                  onChange={(e) =>
+                    setEditingItem({ ...editingItem, city: e.target.value })
+                  }
+                  className="field-input"
+                >
+                  {ALL_CITIES_MOROCCO.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="edit-state" className="field-label">
+                  Statut
+                </label>
+                <select
+                  id="edit-state"
+                  value={editingItem.state}
+                  onChange={(e) =>
+                    setEditingItem({
+                      ...editingItem,
+                      state: e.target.value as ListingState,
+                    })
+                  }
+                  className="field-input"
+                >
+                  <option value="active">Disponible</option>
+                  <option value="reserved">Réservée</option>
+                  <option value="sold">Vendue</option>
+                </select>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 sm:col-span-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingItem(null)}
+                  className="btn-secondary px-4 py-2 text-xs"
+                >
+                  Annuler
+                </button>
+                <button type="submit" className="btn-primary px-5 py-2 text-xs">
+                  Enregistrer
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
