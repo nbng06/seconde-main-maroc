@@ -12,7 +12,7 @@ create extension if not exists "pgcrypto";
 do $$
 begin
   if not exists (select 1 from pg_type where typname = 'department_type') then
-    create type public.department_type as enum ('femme', 'homme');
+    create type public.department_type as enum ('femme', 'homme', 'enfants');
   end if;
 
   if not exists (select 1 from pg_type where typname = 'item_condition') then
@@ -73,6 +73,9 @@ create table if not exists public.profiles (
   bio text,
   city text not null check (char_length(trim(city)) > 0),
   phone_number text,
+  age smallint check (age is null or (age between 16 and 120)),
+  transaction_mode text not null default 'both'
+    check (transaction_mode in ('hand_delivery', 'shipping', 'both')),
   is_verified boolean not null default false,
   created_at timestamptz not null default timezone('utc', now()),
   updated_at timestamptz not null default timezone('utc', now())
@@ -84,6 +87,37 @@ create trigger trg_profiles_updated_at
   for each row execute function public.handle_updated_at();
 
 create index if not exists idx_profiles_city on public.profiles (city);
+
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer set search_path = public
+as $$
+declare
+  base_username text;
+begin
+  base_username := regexp_replace(lower(split_part(coalesce(new.email, 'membre'), '@', 1)), '[^a-z0-9_]', '_', 'g');
+  if char_length(base_username) < 3 then
+    base_username := 'membre';
+  end if;
+  base_username := base_username || '_' || substr(replace(new.id::text, '-', ''), 1, 6);
+
+  insert into public.profiles (id, username, full_name, city)
+  values (
+    new.id,
+    base_username,
+    coalesce(new.raw_user_meta_data ->> 'full_name', split_part(coalesce(new.email, 'Membre'), '@', 1)),
+    coalesce(nullif(trim(new.raw_user_meta_data ->> 'city'), ''), 'Casablanca')
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
 
 -- ----------------------------------------------------------------------------
 -- Table : categories (hiérarchie rayon -> catégorie -> sous-catégorie)
@@ -207,44 +241,104 @@ alter table public.materials enable row level security;
 alter table public.listings enable row level security;
 
 -- Lecture publique des référentiels
+drop policy if exists "categories_public_read" on public.categories;
 create policy "categories_public_read"
   on public.categories for select using (true);
 
+drop policy if exists "brands_public_read" on public.brands;
 create policy "brands_public_read"
   on public.brands for select using (true);
 
+drop policy if exists "materials_public_read" on public.materials;
 create policy "materials_public_read"
   on public.materials for select using (true);
 
 -- Profils : lecture publique, écriture par le propriétaire uniquement
+drop policy if exists "profiles_public_read" on public.profiles;
 create policy "profiles_public_read"
   on public.profiles for select using (true);
 
+drop policy if exists "profiles_insert_own" on public.profiles;
 create policy "profiles_insert_own"
   on public.profiles for insert with check (auth.uid() = id);
 
+drop policy if exists "profiles_update_own" on public.profiles;
 create policy "profiles_update_own"
   on public.profiles for update using (auth.uid() = id);
 
 -- Annonces : lecture publique des annonces actives/vendues/réservées + propres annonces du vendeur
+drop policy if exists "listings_read_public_or_own" on public.listings;
 create policy "listings_read_public_or_own"
   on public.listings for select
   using (status in ('active', 'reserved', 'sold') or auth.uid() = seller_id);
 
+drop policy if exists "listings_insert_own" on public.listings;
 create policy "listings_insert_own"
   on public.listings for insert
   with check (auth.uid() = seller_id);
 
+drop policy if exists "listings_update_own" on public.listings;
 create policy "listings_update_own"
   on public.listings for update
   using (auth.uid() = seller_id);
 
+drop policy if exists "listings_delete_own" on public.listings;
 create policy "listings_delete_own"
   on public.listings for delete
   using (auth.uid() = seller_id);
 
 -- ----------------------------------------------------------------------------
--- Table : city_waitlist (liste d'attente hors Casablanca / Rabat)
+-- Table : favorites (favoris liés au compte utilisateur)
+-- ----------------------------------------------------------------------------
+
+create table if not exists public.favorites (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  listing_id uuid not null references public.listings (id) on delete cascade,
+  created_at timestamptz not null default timezone('utc', now()),
+  unique (user_id, listing_id)
+);
+
+create index if not exists idx_favorites_user on public.favorites (user_id, created_at desc);
+
+alter table public.favorites enable row level security;
+
+drop policy if exists "favorites_read_own" on public.favorites;
+create policy "favorites_read_own"
+  on public.favorites for select using (auth.uid() = user_id);
+
+drop policy if exists "favorites_insert_own" on public.favorites;
+create policy "favorites_insert_own"
+  on public.favorites for insert with check (auth.uid() = user_id);
+
+drop policy if exists "favorites_delete_own" on public.favorites;
+create policy "favorites_delete_own"
+  on public.favorites for delete using (auth.uid() = user_id);
+
+-- ----------------------------------------------------------------------------
+-- Table : listing_reports (signalements d'annonces)
+-- ----------------------------------------------------------------------------
+
+create table if not exists public.listing_reports (
+  id uuid primary key default gen_random_uuid(),
+  listing_ref text not null check (char_length(trim(listing_ref)) > 0),
+  reporter_id uuid references public.profiles (id) on delete set null,
+  reason text not null check (char_length(trim(reason)) > 0),
+  details text,
+  status text not null default 'open' check (status in ('open', 'reviewed', 'resolved', 'dismissed')),
+  created_at timestamptz not null default timezone('utc', now())
+);
+
+create index if not exists idx_listing_reports_status on public.listing_reports (status, created_at desc);
+
+alter table public.listing_reports enable row level security;
+
+drop policy if exists "listing_reports_public_insert" on public.listing_reports;
+create policy "listing_reports_public_insert"
+  on public.listing_reports for insert with check (true);
+
+-- ----------------------------------------------------------------------------
+-- Table : city_waitlist (liste d'attente hors villes ouvertes)
 -- ----------------------------------------------------------------------------
 
 create table if not exists public.city_waitlist (
@@ -260,6 +354,7 @@ create index if not exists idx_city_waitlist_city on public.city_waitlist (city)
 
 alter table public.city_waitlist enable row level security;
 
+drop policy if exists "city_waitlist_public_insert" on public.city_waitlist;
 create policy "city_waitlist_public_insert"
   on public.city_waitlist for insert
   with check (true);
@@ -296,16 +391,18 @@ create index if not exists idx_sourcing_requests_status on public.sourcing_reque
 
 alter table public.sourcing_requests enable row level security;
 
+drop policy if exists "sourcing_requests_public_insert" on public.sourcing_requests;
 create policy "sourcing_requests_public_insert"
   on public.sourcing_requests for insert
   with check (true);
 
+drop policy if exists "sourcing_requests_read_own" on public.sourcing_requests;
 create policy "sourcing_requests_read_own"
   on public.sourcing_requests for select
   using (auth.uid() = requester_id);
 
 -- ----------------------------------------------------------------------------
--- Seed minimal : matières nobles mises en avant
+-- Seed minimal : matières
 -- ----------------------------------------------------------------------------
 
 insert into public.materials (slug, name, origin, is_noble, is_featured, sort_order, notes)
@@ -315,9 +412,11 @@ values
   ('cachemire', 'Cachemire', 'natural_animal', true, true, 3, 'Photo de l''étiquette de composition requise.'),
   ('lin', 'Lin', 'natural_plant', true, true, 4, 'Fibre naturelle respirante adaptée au climat marocain.'),
   ('soie', 'Soie', 'natural_animal', true, true, 5, 'À ne pas confondre avec le satin synthétique.'),
-  ('cuir', 'Cuir', 'natural_animal', true, true, 6, 'Inclut cuir lisse, pleine fleur, daim et nubuck.'),
-  ('mohair', 'Mohair', 'natural_animal', true, false, 7, 'Fibre de chèvre angora.'),
-  ('alpaga', 'Alpaga', 'natural_animal', true, false, 8, 'Fibre chaude et hypoallergénique.'),
+  ('cuir', 'Cuir', 'natural_animal', true, true, 6, 'Inclut cuir lisse, pleine fleur et nubuck.'),
+  ('daim', 'Daim', 'natural_animal', true, true, 7, 'Cuir velours retourné souple et résistant.'),
+  ('flanelle', 'Flanelle', 'natural_animal', true, true, 8, 'Laine ou coton gratté, tombé chaud et mat.'),
+  ('mohair', 'Mohair', 'natural_animal', true, false, 9, 'Fibre de chèvre angora.'),
+  ('alpaga', 'Alpaga', 'natural_animal', true, false, 10, 'Fibre chaude et hypoallergénique.'),
   ('viscose', 'Viscose', 'artificial_cellulosic', false, false, 20, null),
   ('lyocell', 'Lyocell / Tencel', 'artificial_cellulosic', false, false, 21, null),
   ('polyester', 'Polyester', 'synthetic', false, false, 30, null),
@@ -325,3 +424,26 @@ values
   ('acrylique', 'Acrylique', 'synthetic', false, false, 32, null),
   ('elasthanne', 'Élasthanne / Spandex', 'synthetic', false, false, 33, null)
 on conflict (slug) do nothing;
+
+-- ----------------------------------------------------------------------------
+-- Privilèges explicites (RLS applique ensuite les filtres par ligne)
+-- ----------------------------------------------------------------------------
+
+grant usage on schema public to anon, authenticated;
+
+-- Référentiels en lecture publique
+grant select on public.categories, public.brands, public.materials to anon, authenticated;
+
+-- Profils & annonces : lecture publique, écriture réservée aux utilisateurs connectés (filtrée par RLS)
+grant select on public.profiles, public.listings to anon, authenticated;
+grant insert, update on public.profiles to authenticated;
+grant insert, update, delete on public.listings to authenticated;
+
+-- Favoris : uniquement utilisateurs connectés (propres lignes via RLS)
+grant select, insert, delete on public.favorites to authenticated;
+
+-- Formulaires publics (dépôt anonyme ou connecté, lecture privée sauf propres demandes de sourcing)
+grant insert on public.city_waitlist to anon, authenticated;
+grant insert on public.listing_reports to anon, authenticated;
+grant insert on public.sourcing_requests to anon, authenticated;
+grant select on public.sourcing_requests to authenticated;

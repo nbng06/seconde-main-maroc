@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { Flag, X, CheckCircle2 } from "lucide-react";
 
+import { getSupabaseClient } from "@/lib/supabase/client";
+
 const REASONS = [
   "Suspicion de contrefaçon",
   "Photos d’étiquettes absentes ou floues",
@@ -16,10 +18,28 @@ export function ReportListingButton({ listingId }: { listingId: string }) {
   const [reason, setReason] = useState(REASONS[0]);
   const [details, setDetails] = useState("");
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    setSent(true);
+    setSubmitting(true);
+    try {
+      const supabase = getSupabaseClient();
+      if (supabase) {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        await supabase.from("listing_reports").insert({
+          listing_ref: listingId,
+          reporter_id: user?.id ?? null,
+          reason,
+          details: details.trim() || null,
+        });
+      }
+      setSent(true);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -117,8 +137,12 @@ export function ReportListingButton({ listingId }: { listingId: string }) {
                   >
                     Annuler
                   </button>
-                  <button type="submit" className="btn-primary px-5 py-2 text-xs">
-                    Envoyer
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="btn-primary px-5 py-2 text-xs"
+                  >
+                    {submitting ? "Envoi…" : "Envoyer"}
                   </button>
                 </div>
               </form>

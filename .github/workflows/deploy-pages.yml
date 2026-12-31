@@ -1,4 +1,4 @@
-name: Deploy MIZĀN to GitHub Pages
+name: Deploy Sahla to GitHub Pages
 
 on:
   push:
@@ -35,6 +35,9 @@ jobs:
           GITHUB_PAGES: "true"
           NEXT_PUBLIC_SITE_URL: "https://nbng06.github.io/seconde-main-maroc"
           NEXT_PUBLIC_WHATSAPP_NUMBER: "33646371007"
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET: "listings-photos"
         run: npm run build
 
       - name: Add .nojekyll

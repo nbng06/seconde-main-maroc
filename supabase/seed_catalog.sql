@@ -10,14 +10,16 @@
 -- ----------------------------------------------------------------------------
 insert into public.categories (parent_id, department, slug, name, size_format, sort_order, is_active)
 values
-  (null, 'femme', 'femme-vetements',   'Vêtements',           'women_apparel',   10, true),
-  (null, 'femme', 'femme-chaussures',  'Chaussures',          'women_shoes_eu',  20, true),
-  (null, 'femme', 'femme-sacs',        'Sacs & maroquinerie', 'one_size',        30, true),
-  (null, 'femme', 'femme-accessoires', 'Accessoires',         'one_size',        40, true),
-  (null, 'homme', 'homme-vetements',   'Vêtements',           'men_apparel',     10, true),
-  (null, 'homme', 'homme-chaussures',  'Chaussures',          'men_shoes_eu',    20, true),
-  (null, 'homme', 'homme-sacs',        'Sacs & maroquinerie', 'one_size',        30, true),
-  (null, 'homme', 'homme-accessoires', 'Accessoires',         'one_size',        40, true)
+  (null, 'femme',   'femme-vetements',   'Vêtements',           'women_apparel',   10, true),
+  (null, 'femme',   'femme-chaussures',  'Chaussures',          'women_shoes_eu',  20, true),
+  (null, 'femme',   'femme-sacs',        'Sacs & maroquinerie', 'one_size',        30, true),
+  (null, 'femme',   'femme-accessoires', 'Accessoires',         'one_size',        40, true),
+  (null, 'homme',   'homme-vetements',   'Vêtements',           'men_apparel',     10, true),
+  (null, 'homme',   'homme-chaussures',  'Chaussures',          'men_shoes_eu',    20, true),
+  (null, 'homme',   'homme-sacs',        'Sacs & maroquinerie', 'one_size',        30, true),
+  (null, 'homme',   'homme-accessoires', 'Accessoires',         'one_size',        40, true),
+  (null, 'enfants', 'enfants-vetements', 'Vêtements',           'kids_age',        10, true),
+  (null, 'enfants', 'enfants-chaussures','Chaussures',          'kids_shoes_eu',   20, true)
 on conflict (slug) do update set
   name = excluded.name,
   size_format = excluded.size_format,
@@ -106,7 +108,30 @@ on conflict (slug) do update set
   is_active = excluded.is_active;
 
 -- ----------------------------------------------------------------------------
--- 4. Marques classiques, tailleurs & premium (idempotent)
+-- 3b. Sous-catégories Enfants (niveau 2)
+-- ----------------------------------------------------------------------------
+insert into public.categories (parent_id, department, slug, name, size_format, sort_order, is_active)
+select p.id, v.department::public.department_type, v.slug, v.name, v.size_format, v.sort_order, v.is_active
+from (values
+  ('enfants-vetements',  'enfants', 'enfants-manteaux-vestes', 'Manteaux & vestes', 'kids_age',      11, true),
+  ('enfants-vetements',  'enfants', 'enfants-pulls-gilets',    'Pulls & gilets',    'kids_age',      12, true),
+  ('enfants-vetements',  'enfants', 'enfants-chemises-polos',  'Chemises & polos',  'kids_age',      13, true),
+  ('enfants-vetements',  'enfants', 'enfants-pantalons-jeans', 'Pantalons & jeans', 'kids_age',      14, true),
+  ('enfants-vetements',  'enfants', 'enfants-robes-jupes',     'Robes & jupes',     'kids_age',      15, true),
+  ('enfants-chaussures', 'enfants', 'enfants-baskets',         'Baskets',           'kids_shoes_eu', 21, true),
+  ('enfants-chaussures', 'enfants', 'enfants-boots',           'Bottines & boots',  'kids_shoes_eu', 22, true),
+  ('enfants-chaussures', 'enfants', 'enfants-sandales',        'Sandales',          'kids_shoes_eu', 23, true)
+) as v(parent_slug, department, slug, name, size_format, sort_order, is_active)
+join public.categories p on p.slug = v.parent_slug
+on conflict (slug) do update set
+  parent_id = excluded.parent_id,
+  name = excluded.name,
+  size_format = excluded.size_format,
+  sort_order = excluded.sort_order,
+  is_active = excluded.is_active;
+
+-- ----------------------------------------------------------------------------
+-- 4. Marques classiques, tailleurs, premium & sport (idempotent)
 -- ----------------------------------------------------------------------------
 insert into public.brands (slug, name, tier, is_featured, is_verified)
 values
@@ -126,13 +151,16 @@ values
   ('corneliani',        'Corneliani',        'designer',     false, true),
   ('paul-smith',        'Paul Smith',        'designer',     false, true),
   ('apc',               'A.P.C.',            'designer',     false, true),
+  ('drakes',            'Drake''s',          'designer',     false, true),
   -- Premium & Classiques intemporels
-  ('ralph-lauren',      'Ralph Lauren',      'premium',      true,  true),
+  ('ralph-lauren',      'Polo Ralph Lauren', 'premium',      true,  true),
   ('brooks-brothers',   'Brooks Brothers',   'premium',      true,  true),
   ('boggi-milano',      'Boggi Milano',      'premium',      true,  true),
   ('barbour',           'Barbour',           'premium',      true,  true),
   ('hugo-boss',         'Hugo Boss',         'premium',      true,  true),
   ('lacoste',           'Lacoste',           'premium',      true,  true),
+  ('levis',             'Levi''s',           'premium',      true,  true),
+  ('ba-sh',             'ba&sh',             'premium',      true,  true),
   ('sandro',            'Sandro',            'premium',      true,  true),
   ('maje',              'Maje',              'premium',      true,  true),
   ('sezane',            'Sézane',            'premium',      true,  true),
@@ -143,17 +171,29 @@ values
   ('gant',              'Gant',              'premium',      false, true),
   ('the-kooples',       'The Kooples',       'premium',      false, true),
   ('claudie-pierlot',   'Claudie Pierlot',   'premium',      false, true),
-  ('gerard-darel',      'Gérard Darel',      'premium',      false, true),
+  ('gerard-darel',      'Gérard Darel',      'premium',      true,  true),
   ('bally',             'Bally',             'premium',      false, true),
   ('tod-s',             'Tod''s',            'premium',      false, true),
   ('paraboot',          'Paraboot',          'premium',      false, true),
-  -- Contemporain exigeant
+  -- Sport & Contemporain recherchés
+  ('nike',              'Nike',              'premium',      true,  true),
+  ('on',                'On',                'premium',      true,  true),
+  ('new-balance',       'New Balance',       'contemporary', true,  true),
+  ('under-armour',      'Under Armour',      'contemporary', true,  true),
+  ('salomon',           'Salomon',           'premium',      false, true),
+  ('adidas',            'Adidas',            'contemporary', false, true),
+  ('asics',             'Asics',             'contemporary', false, true),
+  ('the-north-face',    'The North Face',    'contemporary', false, true),
+  ('carhartt',          'Carhartt',          'contemporary', false, true),
+  ('tommy-hilfiger',    'Tommy Hilfiger',    'contemporary', false, true),
+  ('uniqlo',            'Uniqlo',            'contemporary', true,  true),
+  ('zara',              'Zara',              'contemporary', true,  true),
+  ('mango',             'Mango',             'contemporary', false, true),
   ('massimo-dutti',     'Massimo Dutti',     'contemporary', true,  true),
   ('cos',               'COS',               'contemporary', false, true),
   ('arket',             'ARKET',             'contemporary', false, true),
   ('suitsupply',        'Suitsupply',        'contemporary', false, true),
-  ('charles-tyrwhitt',  'Charles Tyrwhitt',  'contemporary', false, true),
-  ('drakes',            'Drake''s',          'designer',     false, true)
+  ('charles-tyrwhitt',  'Charles Tyrwhitt',  'contemporary', false, true)
 on conflict (slug) do update set
   name = excluded.name,
   tier = excluded.tier,
