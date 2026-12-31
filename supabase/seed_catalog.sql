@@ -140,6 +140,7 @@ values
   ('zegna',             'Zegna',             'luxury',       true,  true),
   ('burberry',          'Burberry',          'luxury',       true,  true),
   ('brunello-cucinelli','Brunello Cucinelli','luxury',       true,  true),
+  ('ballantyne',        'Ballantyne',        'luxury',       false, true),
   ('max-mara',          'Max Mara',          'luxury',       true,  true),
   ('j-m-weston',        'J.M. Weston',       'luxury',       true,  true),
   ('john-lobb',         'John Lobb',         'luxury',       false, true),

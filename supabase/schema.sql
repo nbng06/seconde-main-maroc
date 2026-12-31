@@ -194,6 +194,7 @@ create table if not exists public.listings (
   measurements text,
   color text,
   composition_percentage smallint check (composition_percentage between 1 and 100),
+  composition_details jsonb not null default '[]'::jsonb,
 
   price_mad numeric(10, 2) not null check (price_mad > 0),
   currency text not null default 'MAD' check (currency = 'MAD'),
@@ -447,3 +448,40 @@ grant insert on public.city_waitlist to anon, authenticated;
 grant insert on public.listing_reports to anon, authenticated;
 grant insert on public.sourcing_requests to anon, authenticated;
 grant select on public.sourcing_requests to authenticated;
+
+-- ----------------------------------------------------------------------------
+-- Table séparée : sourcing_inventory (pièces personnelles du fondateur)
+-- Volontairement isolée de `public.listings` pour ne JAMAIS apparaître
+-- dans le catalogue réservé aux vendeurs au Maroc.
+-- ----------------------------------------------------------------------------
+
+create table if not exists public.sourcing_inventory (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  brand_name text not null,
+  title text not null,
+  condition_label text not null,
+  meta_line text,
+  size_line text not null,
+  image_url text not null,
+  price_mad numeric(10, 2),
+  is_rare boolean not null default false,
+  is_available boolean not null default true,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default timezone('utc', now()),
+  updated_at timestamptz not null default timezone('utc', now())
+);
+
+drop trigger if exists trg_sourcing_inventory_updated_at on public.sourcing_inventory;
+create trigger trg_sourcing_inventory_updated_at
+  before update on public.sourcing_inventory
+  for each row execute function public.handle_updated_at();
+
+alter table public.sourcing_inventory enable row level security;
+
+drop policy if exists "sourcing_inventory_public_read" on public.sourcing_inventory;
+create policy "sourcing_inventory_public_read"
+  on public.sourcing_inventory for select
+  using (is_available = true);
+
+grant select on public.sourcing_inventory to anon, authenticated;

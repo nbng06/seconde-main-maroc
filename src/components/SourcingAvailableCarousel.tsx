@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, MessageCircle } from "lucide-react";
 import { assetPath } from "@/lib/paths";
+import { getSupabaseClient } from "@/lib/supabase/client";
 
 const DEFAULT_WHATSAPP =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/[^0-9]/g, "") ||
@@ -16,7 +17,6 @@ interface AvailablePiece {
   metaLine?: string;
   sizeLine: string;
   image: string;
-  imageClassName?: string;
 }
 
 const AVAILABLE_PIECES: AvailablePiece[] = [
@@ -27,50 +27,61 @@ const AVAILABLE_PIECES: AvailablePiece[] = [
     condition: "Excellent état",
     metaLine: "100 % laine · Pièce rare",
     sizeLine: "Taille M · Mesures sur demande",
-    image: "/images/sourcing-pal-zileri.jpg",
+    image: "/images/sourcing-pal-zileri.webp",
   },
   {
     id: "on-cloudsurfer-max",
     brand: "On",
     title: "Cloudsurfer Max blanche",
     condition: "Excellent état",
+    metaLine: "Avec boîte d’origine",
     sizeLine: "Taille 43",
-    image: "/images/sourcing-on-cloudsurfer.jpg",
+    image: "/images/sourcing-on-cloudsurfer.webp",
+  },
+  {
+    id: "rl-cashmere-half-zip",
+    brand: "Polo by Ralph Lauren",
+    title: "Pull demi-zip marine",
+    condition: "Très bon état",
+    metaLine: "100 % cachemire · Fil italien",
+    sizeLine: "Taille M · Mesures sur demande",
+    image: "/images/sourcing-rl-cashmere-zip.webp",
+  },
+  {
+    id: "ballantyne-crew-grey",
+    brand: "Ballantyne",
+    title: "Pull col rond gris chiné",
+    condition: "Très bon état",
+    metaLine: "70 % laine, 30 % cachemire",
+    sizeLine: "Mesures sur demande",
+    image: "/images/sourcing-ballantyne-crew.webp",
   },
   {
     id: "hugo-boss-trousers",
     brand: "Hugo Boss",
-    title: "Pantalon fuselé gris",
+    title: "Pantalon à pinces gris anthracite",
     condition: "Très bon état",
-    metaLine: "100 % laine",
+    metaLine: "100 % laine vierge",
     sizeLine: "Taille 42 · Mesures sur demande",
-    image: "/images/sourcing-boss-trousers.jpg",
+    image: "/images/sourcing-boss-trousers.webp",
   },
   {
-    id: "boggi-milano-shirt",
-    brand: "Boggi Milano",
-    title: "Chemise blanche",
+    id: "ralph-lauren-white-shirt",
+    brand: "Ralph Lauren",
+    title: "Chemise blanche bouton-down",
     condition: "Très bon état",
-    sizeLine: "Taille M · Mesures sur demande",
-    image: "/images/texture-oxford.jpg",
+    metaLine: "Non-Iron",
+    sizeLine: "Taille M (39) · Mesures sur demande",
+    image: "/images/sourcing-rl-white-shirt.webp",
   },
   {
-    id: "polo-rl-shirt",
+    id: "polo-rl-performance-zip",
     brand: "Polo Ralph Lauren",
-    title: "Chemise blanche",
-    condition: "Très bon état",
-    sizeLine: "Taille M · Mesures sur demande",
-    image: "/images/texture-oxford.jpg",
-    imageClassName: "brightness-95 contrast-105 scale-105",
-  },
-  {
-    id: "polo-rl-sport-zip",
-    brand: "Polo Ralph Lauren Sport",
     title: "Veste zippée à capuche grise",
     condition: "Très bon état",
-    sizeLine: "Mesures sur demande",
-    image: "/images/texture-laine.jpg",
-    imageClassName: "brightness-110 saturate-50",
+    metaLine: "58 % polyester, 42 % coton",
+    sizeLine: "Taille L · Mesures sur demande",
+    image: "/images/sourcing-rl-performance-hoodie.webp",
   },
 ];
 
@@ -92,6 +103,37 @@ function buildPieceWhatsAppUrl(piece: AvailablePiece): string {
 
 export function SourcingAvailableCarousel() {
   const railRef = useRef<HTMLDivElement>(null);
+  const [pieces, setPieces] = useState<AvailablePiece[]>(AVAILABLE_PIECES);
+
+  useEffect(() => {
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
+
+    let mounted = true;
+    supabase
+      .from("sourcing_inventory")
+      .select("slug, brand_name, title, condition_label, meta_line, size_line, image_url")
+      .eq("is_available", true)
+      .order("sort_order", { ascending: true })
+      .then(({ data, error }) => {
+        if (!mounted || error || !data || data.length === 0) return;
+        setPieces(
+          data.map((row) => ({
+            id: row.slug as string,
+            brand: row.brand_name as string,
+            title: row.title as string,
+            condition: row.condition_label as string,
+            metaLine: (row.meta_line as string | null) ?? undefined,
+            sizeLine: row.size_line as string,
+            image: row.image_url as string,
+          }))
+        );
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   function scrollBy(direction: -1 | 1) {
     if (!railRef.current) return;
@@ -104,14 +146,9 @@ export function SourcingAvailableCarousel() {
   return (
     <section className="space-y-6">
       <div className="flex items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#66635E]">
-            En stock · Pièces déjà sourcées
-          </p>
-          <h2 className="mt-1 font-serif text-3xl text-[#111110] md:text-4xl">
-            Actuellement disponible
-          </h2>
-        </div>
+        <h2 className="font-serif text-3xl text-[#111110] md:text-4xl">
+          Actuellement disponible
+        </h2>
 
         <div className="flex items-center gap-2">
           <button
@@ -137,7 +174,7 @@ export function SourcingAvailableCarousel() {
         ref={railRef}
         className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2"
       >
-        {AVAILABLE_PIECES.map((piece) => (
+        {pieces.map((piece) => (
           <article
             key={piece.id}
             className="flex w-[74vw] max-w-[260px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[#E5E2DC] bg-white"
@@ -146,7 +183,7 @@ export function SourcingAvailableCarousel() {
               <img
                 src={assetPath(piece.image)}
                 alt={`${piece.brand} — ${piece.title}`}
-                className={`h-full w-full object-cover transition-transform duration-500 ease-out hover:scale-105 ${piece.imageClassName ?? ""}`}
+                className="h-full w-full object-cover transition-transform duration-500 ease-out hover:scale-105"
               />
             </div>
 
@@ -189,9 +226,8 @@ export function SourcingAvailableCarousel() {
       </div>
 
       <p className="text-xs leading-relaxed text-[#66635E]">
-        Ces pièces sont déjà sourcées et disponibles en exemplaire unique. Les
-        photos réelles avec étiquettes, les mesures à plat et le prix en MAD
-        sont transmis directement sur WhatsApp.
+        Ces pièces sont disponibles en exemplaire unique. Les photos détaillées,
+        les mesures à plat et le prix en MAD sont transmis sur WhatsApp.
       </p>
     </section>
   );

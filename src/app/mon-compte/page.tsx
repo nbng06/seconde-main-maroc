@@ -16,15 +16,24 @@ import {
 } from "lucide-react";
 import { ALL_CITIES_MOROCCO, CONDITIONS, formatMad } from "@/lib/taxonomy";
 import { DEMO_LISTINGS } from "@/data/demo-listings";
-import { useFavorites } from "@/lib/favorites";
+import { isUuid, useFavorites } from "@/lib/favorites";
 import { useAuth } from "@/lib/use-auth";
+import {
+  deleteMyListing,
+  fetchMyListings,
+  updateMyListing,
+} from "@/lib/listings-service";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { assetPath } from "@/lib/paths";
 import type { ConditionCode } from "@/lib/types";
 
-type ListingState = "active" | "reserved" | "sold";
+type ListingState = "pending_review" | "active" | "reserved" | "sold";
 
 const STATE_META: Record<ListingState, { label: string; className: string }> = {
+  pending_review: {
+    label: "En vérification",
+    className: "bg-[#F5EEDB] text-[#7A5B1F]",
+  },
   active: { label: "Disponible", className: "bg-[#EFECE6] text-[#111110]" },
   reserved: { label: "Réservée", className: "bg-[#F5EEDB] text-[#7A5B1F]" },
   sold: { label: "Vendue", className: "bg-[#E9E7E2] text-[#66635E]" },
@@ -48,7 +57,7 @@ interface MyItem {
   state: ListingState;
 }
 
-const INITIAL_ITEMS: MyItem[] = DEMO_LISTINGS.slice(0, 3).map((l) => ({
+const PREVIEW_ITEMS: MyItem[] = DEMO_LISTINGS.slice(0, 3).map((l) => ({
   id: l.id,
   brand: l.brand_name,
   title: l.title,
@@ -65,7 +74,7 @@ export default function MonComptePage() {
   const { count: favCount } = useFavorites();
   const { user, profile, firstName, signOut, refreshProfile } = useAuth();
 
-  const [name, setName] = useState("Karim B.");
+  const [name, setName] = useState("");
   const [age, setAge] = useState("");
   const [city, setCity] = useState("Casablanca");
   const [whatsapp, setWhatsapp] = useState("");
@@ -74,7 +83,7 @@ export default function MonComptePage() {
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
 
-  const [items, setItems] = useState<MyItem[]>(INITIAL_ITEMS);
+  const [items, setItems] = useState<MyItem[]>(PREVIEW_ITEMS);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [editingItem, setEditingItem] = useState<MyItem | null>(null);
 
@@ -86,6 +95,43 @@ export default function MonComptePage() {
     setWhatsapp(profile.phone_number || "");
     setMode(profile.transaction_mode || "both");
   }, [profile]);
+
+  useEffect(() => {
+    if (!user) {
+      setItems(PREVIEW_ITEMS);
+      return;
+    }
+
+    let mounted = true;
+    fetchMyListings(user.id).then((rows) => {
+      if (!mounted) return;
+      if (rows.length > 0) {
+        setItems(
+          rows.map((l) => ({
+            id: l.id,
+            brand: l.brand_name,
+            title: l.title,
+            price: l.price_mad,
+            size: l.size_label,
+            condition: l.condition,
+            city: l.city,
+            image: l.photo_front_url,
+            state:
+              l.status === "pending_review" ||
+              l.status === "reserved" ||
+              l.status === "sold"
+                ? l.status
+                : "active",
+          }))
+        );
+      } else {
+        setItems(PREVIEW_ITEMS);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [user]);
 
   useEffect(() => {
     if (!openMenuId) return;
@@ -156,25 +202,42 @@ export default function MonComptePage() {
     router.push("/");
   }
 
-  function updateState(id: string, state: ListingState) {
+  async function updateState(id: string, state: ListingState) {
     setItems((prev) =>
       prev.map((item) => (item.id === id ? { ...item, state } : item))
     );
     setOpenMenuId(null);
+    if (isUuid(id)) {
+      await updateMyListing(id, { status: state }).catch(() => {});
+    }
   }
 
-  function removeItem(id: string) {
+  async function removeItem(id: string) {
     setItems((prev) => prev.filter((item) => item.id !== id));
     setOpenMenuId(null);
+    if (isUuid(id)) {
+      await deleteMyListing(id).catch(() => {});
+    }
   }
 
-  function saveEditedItem(e: FormEvent) {
+  async function saveEditedItem(e: FormEvent) {
     e.preventDefault();
     if (!editingItem) return;
+    const updated = editingItem;
     setItems((prev) =>
-      prev.map((item) => (item.id === editingItem.id ? editingItem : item))
+      prev.map((item) => (item.id === updated.id ? updated : item))
     );
     setEditingItem(null);
+    if (isUuid(updated.id)) {
+      await updateMyListing(updated.id, {
+        title: updated.title,
+        price_mad: updated.price,
+        size_label: updated.size,
+        condition: updated.condition,
+        city: updated.city,
+        status: updated.state,
+      }).catch(() => {});
+    }
   }
 
   return (
@@ -354,128 +417,122 @@ export default function MonComptePage() {
               const menuOpen = openMenuId === item.id;
 
               return (
-                <div
-                  key={item.id}
-                  className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="flex items-center gap-3.5">
-                    <Link
-                      href={`/annonces/${item.id}`}
-                      className="h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-[#F2F0EB]"
-                    >
-                      <img
-                        src={assetPath(item.image)}
-                        alt={item.title}
-                        className="h-full w-full object-cover"
-                      />
-                    </Link>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#111110]">
-                          {item.brand}
-                        </p>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${meta.className}`}
-                        >
-                          {meta.label}
-                        </span>
-                      </div>
-                      <p className="truncate text-sm text-[#66635E]">
+                <div key={item.id} className="flex items-start gap-3.5 p-4">
+                  <Link
+                    href={isUuid(item.id) ? `/annonce?id=${encodeURIComponent(item.id)}` : `/annonces/${item.id}`}
+                    className="h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-[#F2F0EB]"
+                  >
+                    <img
+                      src={assetPath(item.image)}
+                      alt={item.title}
+                      className="h-full w-full object-cover"
+                    />
+                  </Link>
+
+                  <div className="min-w-0 flex-1">
+                    {/* Ligne 1 : Marque + statut */}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#111110]">
+                        {item.brand}
+                      </p>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${meta.className}`}
+                      >
+                        {meta.label}
+                      </span>
+                    </div>
+
+                    {/* Ligne 2 : Titre + bouton "..." aligné sur cette ligne */}
+                    <div className="mt-0.5 flex items-center justify-between gap-2">
+                      <p className="min-w-0 truncate text-sm text-[#66635E]">
                         {item.title}
                       </p>
-                      <p className="text-xs font-semibold tabular-nums text-[#111110]">
-                        {formatMad(item.price)}
-                        <span className="ml-2 font-normal text-[#8E8A82]">
-                          {item.size} · {item.city}
-                        </span>
-                      </p>
-                    </div>
-                  </div>
 
-                  <div className="relative flex items-center justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setEditingItem(item)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E2DC] bg-white px-3.5 py-2 text-xs font-medium text-[#111110] transition-colors hover:border-[#111110]"
-                    >
-                      <Pencil className="h-3.5 w-3.5" strokeWidth={1.6} />
-                      Modifier
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setOpenMenuId(menuOpen ? null : item.id);
-                      }}
-                      aria-label={`Plus d’actions pour ${item.title}`}
-                      aria-expanded={menuOpen}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E2DC] bg-white text-[#111110] transition-colors hover:border-[#111110]"
-                    >
-                      <MoreHorizontal className="h-4 w-4" strokeWidth={1.7} />
-                    </button>
-
-                    {menuOpen && (
-                      <div
-                        onClick={(e) => e.stopPropagation()}
-                        role="menu"
-                        className="absolute right-0 top-11 z-30 w-52 overflow-hidden rounded-xl border border-[#E5E2DC] bg-white py-1.5 shadow-lg"
-                      >
-                        <Link
-                          href={`/annonces/${item.id}`}
-                          onClick={() => setOpenMenuId(null)}
-                          className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-[#111110] hover:bg-[#FAF9F6]"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5 text-[#66635E]" />
-                          Voir l’annonce
-                        </Link>
+                      <div className="relative shrink-0">
                         <button
                           type="button"
-                          onClick={() => {
-                            setEditingItem(item);
-                            setOpenMenuId(null);
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setOpenMenuId(menuOpen ? null : item.id);
                           }}
-                          className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-[#111110] hover:bg-[#FAF9F6]"
+                          aria-label={`Actions pour ${item.title}`}
+                          aria-expanded={menuOpen}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#66635E] transition-colors hover:bg-[#F2F0EB] hover:text-[#111110]"
                         >
-                          <Pencil className="h-3.5 w-3.5 text-[#66635E]" />
-                          Modifier l’annonce
+                          <MoreHorizontal className="h-4 w-4" strokeWidth={1.7} />
                         </button>
 
-                        <div className="my-1 border-t border-[#E5E2DC]" />
-                        <p className="px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[#8E8A82]">
-                          Statut
-                        </p>
-                        {(["active", "reserved", "sold"] as ListingState[]).map(
-                          (st) => (
-                            <button
-                              key={st}
-                              type="button"
-                              onClick={() => updateState(item.id, st)}
-                              className={`flex w-full items-center justify-between px-3.5 py-1.5 text-left text-xs hover:bg-[#FAF9F6] ${
-                                item.state === st
-                                  ? "font-medium text-[#111110]"
-                                  : "text-[#66635E]"
-                              }`}
+                        {menuOpen && (
+                          <div
+                            onClick={(e) => e.stopPropagation()}
+                            role="menu"
+                            className="absolute right-0 top-9 z-30 w-52 overflow-hidden rounded-xl border border-[#E5E2DC] bg-white py-1.5 shadow-lg"
+                          >
+                            <Link
+                              href={isUuid(item.id) ? `/annonce?id=${encodeURIComponent(item.id)}` : `/annonces/${item.id}`}
+                              onClick={() => setOpenMenuId(null)}
+                              className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-[#111110] hover:bg-[#FAF9F6]"
                             >
-                              <span>{STATE_META[st].label}</span>
-                              {item.state === st && (
-                                <CheckCircle2 className="h-3.5 w-3.5 text-[#111110]" />
-                              )}
+                              <ExternalLink className="h-3.5 w-3.5 text-[#66635E]" />
+                              Voir l’annonce
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingItem(item);
+                                setOpenMenuId(null);
+                              }}
+                              className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-[#111110] hover:bg-[#FAF9F6]"
+                            >
+                              <Pencil className="h-3.5 w-3.5 text-[#66635E]" />
+                              Modifier l’annonce
                             </button>
-                          )
-                        )}
 
-                        <div className="my-1 border-t border-[#E5E2DC]" />
-                        <button
-                          type="button"
-                          onClick={() => removeItem(item.id)}
-                          className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-[#8B2635] hover:bg-[#FDF3F4]"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          Supprimer
-                        </button>
+                            <div className="my-1 border-t border-[#E5E2DC]" />
+                            <p className="px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[#8E8A82]">
+                              Statut
+                            </p>
+                            {(["active", "reserved", "sold"] as ListingState[]).map(
+                              (st) => (
+                                <button
+                                  key={st}
+                                  type="button"
+                                  onClick={() => void updateState(item.id, st)}
+                                  className={`flex w-full items-center justify-between px-3.5 py-1.5 text-left text-xs hover:bg-[#FAF9F6] ${
+                                    item.state === st
+                                      ? "font-medium text-[#111110]"
+                                      : "text-[#66635E]"
+                                  }`}
+                                >
+                                  <span>{STATE_META[st].label}</span>
+                                  {item.state === st && (
+                                    <CheckCircle2 className="h-3.5 w-3.5 text-[#111110]" />
+                                  )}
+                                </button>
+                              )
+                            )}
+
+                            <div className="my-1 border-t border-[#E5E2DC]" />
+                            <button
+                              type="button"
+                              onClick={() => void removeItem(item.id)}
+                              className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-[#8B2635] hover:bg-[#FDF3F4]"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Supprimer
+                            </button>
+                          </div>
+                        )}
                       </div>
-                    )}
+                    </div>
+
+                    {/* Ligne 3 : Prix + taille + ville */}
+                    <p className="text-xs font-semibold tabular-nums text-[#111110]">
+                      {formatMad(item.price)}
+                      <span className="ml-2 font-normal text-[#8E8A82]">
+                        {item.size} · {item.city}
+                      </span>
+                    </p>
                   </div>
                 </div>
               );
@@ -511,7 +568,10 @@ export default function MonComptePage() {
               </button>
             </div>
 
-            <form onSubmit={saveEditedItem} className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <form
+              onSubmit={saveEditedItem}
+              className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2"
+            >
               <div>
                 <label htmlFor="edit-brand" className="field-label">
                   Marque

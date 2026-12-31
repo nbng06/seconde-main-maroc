@@ -5,14 +5,18 @@ import { motion } from "framer-motion";
 import { Heart } from "lucide-react";
 import { CONDITION_MAP, formatMad } from "@/lib/taxonomy";
 import { assetPath } from "@/lib/paths";
-import { useFavorites } from "@/lib/favorites";
+import { isUuid, useFavorites } from "@/lib/favorites";
 import type { ListingRecord } from "@/lib/types";
 import { EDITORIAL_EASE } from "@/components/MotionPrimitives";
 
 export function ListingCard({ listing }: { listing: ListingRecord }) {
-  const { isFavorite, toggleFavorite } = useFavorites();
+  const { isFavorite, toggleFavorite, pendingId } = useFavorites();
   const liked = isFavorite(listing.id);
+  const busy = pendingId === listing.id;
   const condition = CONDITION_MAP[listing.condition]?.label ?? listing.condition;
+  const listingHref = isUuid(listing.id)
+    ? `/annonce?id=${encodeURIComponent(listing.id)}`
+    : `/annonces/${listing.id}`;
 
   return (
     <motion.article
@@ -24,7 +28,7 @@ export function ListingCard({ listing }: { listing: ListingRecord }) {
       className="group relative flex flex-col"
     >
       <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-[#F2F0EB]">
-        <Link href={`/annonces/${listing.id}`} className="block h-full w-full">
+        <Link href={listingHref} className="block h-full w-full">
           <img
             src={assetPath(listing.photo_front_url)}
             alt={`${listing.brand_name} — ${listing.title}`}
@@ -35,9 +39,15 @@ export function ListingCard({ listing }: { listing: ListingRecord }) {
         {/* Bouton favori */}
         <button
           type="button"
-          onClick={() => toggleFavorite(listing.id)}
+          disabled={busy}
+          aria-pressed={liked}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            void toggleFavorite(listing.id);
+          }}
           aria-label={liked ? "Retirer des favoris" : "Ajouter aux favoris"}
-          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#FAF9F6]/92 text-[#111110] backdrop-blur-sm transition-transform hover:scale-105 active:scale-95"
+          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#FAF9F6]/92 text-[#111110] backdrop-blur-sm transition-transform hover:scale-105 active:scale-95 disabled:opacity-60"
         >
           <Heart
             className={`h-3.5 w-3.5 transition-colors ${
@@ -48,7 +58,7 @@ export function ListingCard({ listing }: { listing: ListingRecord }) {
         </button>
       </div>
 
-      <Link href={`/annonces/${listing.id}`} className="mt-3 flex flex-col gap-0.5">
+      <Link href={listingHref} className="mt-3 flex flex-col gap-0.5">
         <div className="flex items-baseline justify-between gap-2">
           <p className="truncate text-xs font-medium text-[#111110]">
             {listing.brand_name}

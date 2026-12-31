@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
@@ -18,6 +18,8 @@ import {
   isCityOpen,
 } from "@/lib/taxonomy";
 import { DEMO_LISTINGS } from "@/data/demo-listings";
+import { fetchPublicMarketplaceListings } from "@/lib/listings-service";
+import type { ListingRecord } from "@/lib/types";
 import { ListingCard } from "@/components/ListingCard";
 import { CityWaitlistCard } from "@/components/CityWaitlistCard";
 import { EDITORIAL_EASE } from "@/components/MotionPrimitives";
@@ -32,6 +34,7 @@ export function CatalogBrowser() {
   const initialCity = searchParams.get("city") || "";
   const initialQ = searchParams.get("q") || "";
 
+  const [liveListings, setLiveListings] = useState<ListingRecord[]>([]);
   const [query, setQuery] = useState(initialQ);
   const [department, setDepartment] = useState(initialDept);
   const [category, setCategory] = useState("");
@@ -44,6 +47,24 @@ export function CatalogBrowser() {
   const [maxPrice, setMaxPrice] = useState("");
   const [sort, setSort] = useState<SortMode>("newest");
   const [filtersOpen, setFiltersOpen] = useState(false);
+
+  // Le catalogue affiche uniquement les annonces vendeurs Maroc (`public.listings`).
+  // Les pièces personnelles Sourcing vivent séparément dans `public.sourcing_inventory`.
+  // Pour masquer les démos au lancement officiel, retourner `liveListings` directement.
+  useEffect(() => {
+    let mounted = true;
+    fetchPublicMarketplaceListings().then((rows) => {
+      if (mounted && rows.length > 0) setLiveListings(rows);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const catalogSource = useMemo(
+    () => (liveListings.length > 0 ? liveListings : DEMO_LISTINGS),
+    [liveListings]
+  );
 
   const availableCategories = useMemo(() => {
     const depts = department
@@ -110,15 +131,23 @@ export function CatalogBrowser() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = DEMO_LISTINGS.filter((item) => {
+    const list = catalogSource.filter((item) => {
       if (q) {
-        const hay = `${item.brand_name} ${item.title} ${item.primary_material_name} ${item.city} ${item.color}`.toLowerCase();
+        const extraMats = (item.composition_details ?? []).map((m) => m.name).join(" ");
+        const hay = `${item.brand_name} ${item.title} ${item.primary_material_name} ${item.secondary_material_name ?? ""} ${extraMats} ${item.city} ${item.color}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       if (department && item.department !== department) return false;
       if (category && item.category_slug !== category) return false;
       if (brand && item.brand_slug !== brand) return false;
-      if (material && item.primary_material_slug !== material) return false;
+      if (material) {
+        const matchesPrimary = item.primary_material_slug === material;
+        const matchesSecondary = item.secondary_material_slug === material;
+        const matchesBlend = Boolean(
+          item.composition_details?.some((entry) => entry.slug === material)
+        );
+        if (!matchesPrimary && !matchesSecondary && !matchesBlend) return false;
+      }
       if (color) {
         const target = color.toLowerCase();
         const itemColor = (item.color || "").toLowerCase();
@@ -141,7 +170,7 @@ export function CatalogBrowser() {
     return [...list].sort(
       (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     );
-  }, [query, department, category, brand, material, color, condition, size, city, maxPrice, sort]);
+  }, [catalogSource, query, department, category, brand, material, color, condition, size, city, maxPrice, sort]);
 
   const activeFilterCount = [
     category,

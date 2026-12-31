@@ -202,6 +202,7 @@ export const FEATURED_BRANDS: BrandOption[] = [
   { slug: "adidas", name: "Adidas", tier: "contemporary" },
   { slug: "asics", name: "Asics", tier: "contemporary" },
   { slug: "ba-sh", name: "ba&sh", tier: "premium" },
+  { slug: "ballantyne", name: "Ballantyne", tier: "luxury" },
   { slug: "bally", name: "Bally", tier: "premium" },
   { slug: "barbour", name: "Barbour", tier: "premium" },
   { slug: "boggi-milano", name: "Boggi Milano", tier: "premium" },

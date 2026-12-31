@@ -1,26 +1,39 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle2, AlertCircle, Eye, EyeOff, LogOut } from "lucide-react";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { useAuth } from "@/lib/use-auth";
 
-function getEmailRedirectUrl(): string {
+function getEmailRedirectUrl(nextPath: string): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
-  if (configured) return `${configured}/connexion/`;
+  const suffix =
+    nextPath && nextPath !== "/" ? `?next=${encodeURIComponent(nextPath)}` : "";
+  if (configured) return `${configured}/connexion/${suffix}`;
   if (typeof window !== "undefined") {
     const base = window.location.pathname.replace(/\/connexion\/?$/, "");
-    return `${window.location.origin}${base}/connexion/`;
+    return `${window.location.origin}${base}/connexion/${suffix}`;
   }
-  return "https://nbng06.github.io/seconde-main-maroc/connexion/";
+  return `https://nbng06.github.io/seconde-main-maroc/connexion/${suffix}`;
 }
 
-export default function ConnexionPage() {
+function safeNext(raw: string | null): string {
+  if (raw && raw.startsWith("/") && !raw.startsWith("//")) {
+    return raw;
+  }
+  return "/mon-compte";
+}
+
+function ConnexionContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialMode = searchParams.get("mode") === "signup" ? "signup" : "login";
+  const nextPath = safeNext(searchParams.get("next"));
+
   const { user, firstName, signOut } = useAuth();
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [mode, setMode] = useState<"login" | "signup">(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -29,6 +42,10 @@ export default function ConnexionPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setMode(initialMode);
+  }, [initialMode]);
 
   async function handleSignOut() {
     await signOut();
@@ -65,13 +82,13 @@ export default function ConnexionPage() {
           password,
         });
         if (err) throw err;
-        router.push("/mon-compte");
+        router.push(nextPath);
       } else {
         const { error: err } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            emailRedirectTo: getEmailRedirectUrl(),
+            emailRedirectTo: getEmailRedirectUrl(nextPath),
           },
         });
         if (err) throw err;
@@ -108,7 +125,7 @@ export default function ConnexionPage() {
           {user
             ? user.email
             : mode === "login"
-              ? "Connecte-toi pour gérer tes annonces et tes demandes."
+              ? "Connecte-toi pour gérer tes annonces et tes favoris."
               : "Rejoins Sahla pour vendre ou sauvegarder tes pièces."}
         </p>
       </div>
@@ -117,12 +134,18 @@ export default function ConnexionPage() {
         <div className="mt-8 space-y-4 rounded-2xl border border-[#E5E2DC] bg-white p-6 text-center md:p-8">
           <div className="flex items-start gap-2.5 rounded-xl border border-[#E5E2DC] bg-[#F2F0EB] p-4 text-left text-xs text-[#111110]">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>
-              Vous êtes bien connecté(e) à votre compte Sahla.
-            </span>
+            <span>Vous êtes bien connecté(e) à votre compte Sahla.</span>
           </div>
           <div className="flex flex-col gap-2.5 pt-1">
-            <Link href="/mon-compte" className="btn-primary w-full justify-center">
+            {nextPath !== "/mon-compte" && (
+              <Link href={nextPath} className="btn-primary w-full justify-center">
+                Continuer
+              </Link>
+            )}
+            <Link
+              href="/mon-compte"
+              className={`${nextPath !== "/mon-compte" ? "btn-secondary" : "btn-primary"} w-full justify-center`}
+            >
               Accéder à mon compte
             </Link>
             <Link href="/catalogue" className="btn-secondary w-full justify-center">
@@ -308,5 +331,19 @@ export default function ConnexionPage() {
         </form>
       )}
     </div>
+  );
+}
+
+export default function ConnexionPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-md px-5 py-20 text-center text-sm text-[#66635E]">
+          Chargement…
+        </div>
+      }
+    >
+      <ConnexionContent />
+    </Suspense>
   );
 }

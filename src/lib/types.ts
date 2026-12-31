@@ -12,6 +12,14 @@ export type TransactionMode =
   | "Envoi possible"
   | "Main propre ou envoi";
 
+export interface CompositionEntry {
+  slug: string;
+  name: string;
+  pct: number | null;
+}
+
+export type ListingStatus = "draft" | "pending_review" | "active" | "reserved" | "sold" | "archived";
+
 export interface ListingRecord {
   id: string;
   seller_slug: string;
@@ -30,8 +38,10 @@ export interface ListingRecord {
   brand_name: string;
   primary_material_slug: string;
   primary_material_name: string;
+  secondary_material_slug?: string | null;
   secondary_material_name?: string | null;
   composition_percentage?: number | null;
+  composition_details?: CompositionEntry[];
   is_noble_material: boolean;
   title: string;
   description: string;
@@ -44,6 +54,7 @@ export interface ListingRecord {
   photo_front_url: string;
   photo_brand_tag_url: string;
   photo_composition_tag_url: string;
+  status?: ListingStatus;
   created_at: string;
   is_demo?: boolean;
 }
