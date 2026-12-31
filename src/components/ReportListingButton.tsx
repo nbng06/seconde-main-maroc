@@ -83,8 +83,8 @@ export function ReportListingButton({ listingId }: { listingId: string }) {
                 <div className="flex items-start gap-2.5 rounded-xl border border-[#E5E2DC] bg-[#F2F0EB] p-4 text-sm text-[#111110]">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
-                    Merci, votre signalement ({listingId}) a bien été enregistré
-                    et sera examiné.
+                    Merci, votre signalement a bien été enregistré et sera
+                    examiné par notre équipe.
                   </span>
                 </div>
                 <button
