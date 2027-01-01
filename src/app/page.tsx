@@ -57,9 +57,9 @@ export default function HomePage() {
                 className="h-full w-full object-cover"
               />
             </div>
-            <div className="flex flex-col justify-center p-8 md:p-14">
+            <div className="flex flex-col justify-center p-5 sm:p-8 md:p-14">
               <p className="text-xs text-[#66635E]">Sur demande</p>
-              <h2 className="mt-2 font-serif text-3xl text-[#111110] md:text-4xl">
+              <h2 className="mt-2 font-serif text-[1.4rem] leading-[1.18] text-[#111110] sm:text-3xl md:text-4xl">
                 Nous cherchons en Europe ce qui est rare ici
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-[#66635E]">
@@ -83,7 +83,7 @@ export default function HomePage() {
       <section className="bg-[#111110] text-[#FAF9F6]">
         <div className="mx-auto max-w-4xl px-5 py-20 text-center md:px-8 md:py-28">
           <Reveal>
-            <h2 className="font-serif text-4xl font-normal leading-tight md:text-5xl">
+            <h2 className="font-serif text-[1.8rem] font-normal leading-[1.14] sm:text-4xl md:text-5xl">
               Une belle pièce dort dans votre placard ?
             </h2>
             <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-[#FAF9F6]/75 md:text-[15px]">

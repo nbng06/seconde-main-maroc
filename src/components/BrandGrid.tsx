@@ -60,14 +60,14 @@ export function BrandGrid() {
                 <Link
                   href={`/catalogue?brand=${brand.slug}`}
                   aria-label={brand.name}
-                  className="flex h-24 items-center justify-center rounded-xl border border-[#E5E2DC] bg-white px-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#111110]"
+                  className="flex h-24 items-center justify-center overflow-hidden rounded-xl border border-[#E5E2DC] bg-white px-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#111110] sm:px-5"
                 >
                   <img
                     src={assetPath(brand.logo)}
                     alt={brand.name}
                     loading="lazy"
                     decoding="async"
-                    className={`w-auto object-contain opacity-90 transition-opacity hover:opacity-100 ${brand.sizeClass}`}
+                    className={`w-auto max-w-full object-contain opacity-90 transition-opacity hover:opacity-100 ${brand.sizeClass}`}
                   />
                 </Link>
               </Reveal>

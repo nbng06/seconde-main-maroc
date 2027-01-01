@@ -39,12 +39,12 @@ export function MaskedLine({
   className?: string;
 }) {
   return (
-    <span className={`block overflow-hidden ${className ?? ""}`}>
+    <span className={`block pb-[0.06em] ${className ?? ""}`}>
       <motion.span
         className="block"
-        initial={{ y: "105%", opacity: 0 }}
-        animate={{ y: "0%", opacity: 1 }}
-        transition={{ duration: 0.85, delay, ease: EDITORIAL_EASE }}
+        initial={{ y: 10, opacity: 1 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.55, delay, ease: EDITORIAL_EASE }}
       >
         {children}
       </motion.span>

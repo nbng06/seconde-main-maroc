@@ -45,7 +45,7 @@ export function MaterialCarousel() {
 
   return (
     <div className="mx-auto max-w-7xl px-5 md:px-8">
-      <div className="flex items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs text-[#66635E]">Parcourir par matière</p>
           <h2 className="mt-1 font-serif text-3xl text-[#111110] md:text-4xl">
