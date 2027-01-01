@@ -175,7 +175,9 @@ export function SearchableSelect({
 
           <ul
             role="listbox"
-            className="max-h-60 overflow-y-auto py-1"
+            data-lenis-prevent
+            className="max-h-60 overflow-y-auto overscroll-contain py-1"
+            style={{ WebkitOverflowScrolling: "touch" }}
           >
             {allLabel && !query.trim() && (
               <li>

@@ -619,8 +619,8 @@ export function DepositForm() {
                         aria-label={`Pourcentage ${mat.name}`}
                         value={mat.pct}
                         onChange={(e) => updateMaterialPct(mat.slug, e.target.value)}
-                        placeholder="%"
-                        className="w-8 bg-transparent text-center text-xs tabular-nums text-[#111110] placeholder:text-[#8E8A82] focus:outline-none"
+                        placeholder="—"
+                        className="w-9 bg-transparent text-center text-xs tabular-nums text-[#111110] placeholder:text-[#8E8A82] focus:outline-none"
                       />
                       <span className="text-[11px] text-[#66635E]">%</span>
                     </div>

@@ -163,7 +163,8 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
-            className="fixed inset-x-0 bottom-0 top-16 z-40 flex h-[calc(100dvh-4rem)] flex-col overflow-y-auto bg-[#FAF9F6] px-6 py-7 lg:hidden"
+            data-lenis-prevent
+            className="fixed inset-x-0 bottom-0 top-16 z-40 flex h-[calc(100dvh-4rem)] flex-col overflow-y-auto overscroll-contain bg-[#FAF9F6] px-6 py-7 lg:hidden"
           >
             {/* Zone haute : Recherche */}
             <form

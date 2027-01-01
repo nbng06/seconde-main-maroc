@@ -12,24 +12,6 @@ const DIRECT_WA_URL = `https://wa.me/${DEFAULT_WHATSAPP}?text=${encodeURICompone
   "Bonjour Sahla, je cherche une pièce précise depuis l’Europe :"
 )}`;
 
-const STEPS = [
-  {
-    num: "01",
-    title: "Votre recherche",
-    desc: "Marque, modèle, matière, couleur, taille ou mesures à plat, et votre budget indicatif en MAD.",
-  },
-  {
-    num: "02",
-    title: "Pistes & étiquettes",
-    desc: "Dès qu’une pièce correspond, vous recevez les photos réelles, les étiquettes et les mesures sur WhatsApp avant toute décision.",
-  },
-  {
-    num: "03",
-    title: "Réception au Maroc",
-    desc: "Tarif clair en dirhams annoncé à l’avance, puis remise en main propre ou envoi dans votre ville.",
-  },
-];
-
 export const metadata = {
   title: "Sourcing sur demande — Sahla",
   description:
@@ -95,25 +77,6 @@ export default function SourcingPage() {
         {/* Sélection déjà sourcée & disponible */}
         <Reveal>
           <SourcingAvailableCarousel />
-        </Reveal>
-
-        {/* Déroulé clair en 3 temps */}
-        <Reveal>
-          <section className="grid grid-cols-1 gap-6 border-y border-[#E5E2DC] py-10 md:grid-cols-3 md:gap-8">
-            {STEPS.map((step) => (
-              <div key={step.num} className="space-y-2">
-                <p className="text-[11px] font-medium tracking-[0.16em] text-[#8E8A82]">
-                  {step.num}
-                </p>
-                <h2 className="font-serif text-2xl text-[#111110]">
-                  {step.title}
-                </h2>
-                <p className="text-sm leading-relaxed text-[#66635E]">
-                  {step.desc}
-                </p>
-              </div>
-            ))}
-          </section>
         </Reveal>
 
         {/* Exemple concret */}
