@@ -178,9 +178,13 @@ values
   ('paraboot',          'Paraboot',          'premium',      false, true),
   -- Sport & Contemporain recherchés
   ('nike',              'Nike',              'premium',      true,  true),
+  ('jordan',            'Jordan',            'premium',      false, true),
   ('on',                'On',                'premium',      true,  true),
   ('new-balance',       'New Balance',       'contemporary', true,  true),
   ('under-armour',      'Under Armour',      'contemporary', true,  true),
+  ('gymshark',          'Gymshark',          'contemporary', false, true),
+  ('vans',              'Vans',              'contemporary', false, true),
+  ('fred-perry',        'Fred Perry',        'premium',      false, true),
   ('salomon',           'Salomon',           'premium',      false, true),
   ('adidas',            'Adidas',            'contemporary', false, true),
   ('asics',             'Asics',             'contemporary', false, true),

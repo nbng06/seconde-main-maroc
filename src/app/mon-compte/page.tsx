@@ -14,7 +14,9 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { ALL_CITIES_MOROCCO, CONDITIONS, formatMad } from "@/lib/taxonomy";
+import { ALL_CITIES_MOROCCO, COLORS, CONDITIONS, formatMad } from "@/lib/taxonomy";
+import { useCatalogRefs } from "@/lib/catalog-refs";
+import { SearchableSelect } from "@/components/SearchableSelect";
 import { DEMO_LISTINGS } from "@/data/demo-listings";
 import { isUuid, useFavorites } from "@/lib/favorites";
 import { useAuth } from "@/lib/use-auth";
@@ -73,12 +75,17 @@ export default function MonComptePage() {
   const router = useRouter();
   const { count: favCount } = useFavorites();
   const { user, profile, firstName, signOut, refreshProfile } = useAuth();
+  const { brands, materials } = useCatalogRefs();
 
   const [name, setName] = useState("");
   const [age, setAge] = useState("");
   const [city, setCity] = useState("Casablanca");
   const [whatsapp, setWhatsapp] = useState("");
   const [mode, setMode] = useState<"hand_delivery" | "shipping" | "both">("both");
+  const [genderPreference, setGenderPreference] = useState<"femme" | "homme" | "">("");
+  const [preferredBrands, setPreferredBrands] = useState<string[]>([]);
+  const [preferredMaterials, setPreferredMaterials] = useState<string[]>([]);
+  const [preferredColors, setPreferredColors] = useState<string[]>([]);
   const [savingProfile, setSavingProfile] = useState(false);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
@@ -94,6 +101,10 @@ export default function MonComptePage() {
     setCity(profile.city || "Casablanca");
     setWhatsapp(profile.phone_number || "");
     setMode(profile.transaction_mode || "both");
+    setGenderPreference(profile.gender_preference || "");
+    setPreferredBrands(profile.preferred_brands || []);
+    setPreferredMaterials(profile.preferred_materials || []);
+    setPreferredColors(profile.preferred_colors || []);
   }, [profile]);
 
   useEffect(() => {
@@ -177,6 +188,10 @@ export default function MonComptePage() {
             city,
             phone_number: whatsapp.trim() || null,
             transaction_mode: mode,
+            gender_preference: genderPreference || null,
+            preferred_brands: preferredBrands,
+            preferred_materials: preferredMaterials,
+            preferred_colors: preferredColors,
           })
           .eq("id", user.id);
         if (error) throw error;
@@ -368,6 +383,152 @@ export default function MonComptePage() {
                 </option>
               ))}
             </select>
+          </div>
+
+          <div className="mt-2 border-t border-[#E5E2DC] pt-5 sm:col-span-2">
+            <p className="font-serif text-xl text-[#111110]">Préférences</p>
+            <p className="mt-0.5 text-xs text-[#66635E]">
+              Permet d’adapter l’accueil et le tri « Pour vous » dans le catalogue.
+            </p>
+
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <p className="field-label">Rayon favori</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { value: "femme", label: "Femme" },
+                    { value: "homme", label: "Homme" },
+                    { value: "", label: "Tout voir" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.label}
+                      type="button"
+                      onClick={() =>
+                        setGenderPreference(opt.value as "femme" | "homme" | "")
+                      }
+                      className={`rounded-xl border py-2 text-xs font-medium transition-colors ${
+                        genderPreference === opt.value
+                          ? "border-[#111110] bg-[#111110] text-[#FAF9F6]"
+                          : "border-[#E5E2DC] bg-[#FAF9F6] text-[#4F4C47] hover:border-[#111110]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="pref-brands" className="field-label">
+                  Marques suivies
+                </label>
+                {preferredBrands.length > 0 && (
+                  <div className="mb-2 flex flex-wrap gap-1.5">
+                    {preferredBrands.map((slug) => {
+                      const label = brands.find((b) => b.slug === slug)?.name ?? slug;
+                      return (
+                        <button
+                          key={slug}
+                          type="button"
+                          onClick={() =>
+                            setPreferredBrands((prev) => prev.filter((s) => s !== slug))
+                          }
+                          className="inline-flex items-center gap-1 rounded-full border border-[#E5E2DC] bg-[#FAF9F6] px-2.5 py-1 text-[11px] text-[#111110] hover:border-[#111110]"
+                        >
+                          {label}
+                          <X className="h-3 w-3 text-[#66635E]" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                <SearchableSelect
+                  id="pref-brands"
+                  value=""
+                  onChange={(slug) => {
+                    if (slug && !preferredBrands.includes(slug)) {
+                      setPreferredBrands((prev) => [...prev, slug]);
+                    }
+                  }}
+                  options={brands
+                    .filter((b) => !preferredBrands.includes(b.slug))
+                    .map((b) => ({ value: b.slug, label: b.name }))}
+                  placeholder="+ Ajouter une marque"
+                  searchPlaceholder="Rechercher une marque…"
+                  emptyLabel="Aucun résultat"
+                  resetOnSelect
+                />
+              </div>
+
+              <div>
+                <label htmlFor="pref-materials" className="field-label">
+                  Matières préférées
+                </label>
+                {preferredMaterials.length > 0 && (
+                  <div className="mb-2 flex flex-wrap gap-1.5">
+                    {preferredMaterials.map((slug) => {
+                      const label = materials.find((m) => m.slug === slug)?.name ?? slug;
+                      return (
+                        <button
+                          key={slug}
+                          type="button"
+                          onClick={() =>
+                            setPreferredMaterials((prev) => prev.filter((s) => s !== slug))
+                          }
+                          className="inline-flex items-center gap-1 rounded-full border border-[#E5E2DC] bg-[#FAF9F6] px-2.5 py-1 text-[11px] text-[#111110] hover:border-[#111110]"
+                        >
+                          {label}
+                          <X className="h-3 w-3 text-[#66635E]" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                <SearchableSelect
+                  id="pref-materials"
+                  value=""
+                  onChange={(slug) => {
+                    if (slug && !preferredMaterials.includes(slug)) {
+                      setPreferredMaterials((prev) => [...prev, slug]);
+                    }
+                  }}
+                  options={materials
+                    .filter((m) => !preferredMaterials.includes(m.slug))
+                    .map((m) => ({ value: m.slug, label: m.name, group: m.group }))}
+                  placeholder="+ Ajouter une matière"
+                  searchPlaceholder="Rechercher une matière…"
+                  emptyLabel="Aucun résultat"
+                  resetOnSelect
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <p className="field-label">Couleurs préférées</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {COLORS.map((col) => {
+                    const active = preferredColors.includes(col);
+                    return (
+                      <button
+                        key={col}
+                        type="button"
+                        onClick={() =>
+                          setPreferredColors((prev) =>
+                            active ? prev.filter((c) => c !== col) : [...prev, col]
+                          )
+                        }
+                        className={`rounded-full border px-3 py-1 text-[11px] transition-colors ${
+                          active
+                            ? "border-[#111110] bg-[#111110] text-[#FAF9F6]"
+                            : "border-[#E5E2DC] bg-[#FAF9F6] text-[#4F4C47] hover:border-[#111110]"
+                        }`}
+                      >
+                        {col}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
           </div>
 
           <div className="flex flex-col items-start justify-between gap-3 pt-2 sm:col-span-2 sm:flex-row sm:items-center">

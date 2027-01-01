@@ -23,6 +23,10 @@ export interface UserProfile {
   phone_number: string | null;
   age: number | null;
   transaction_mode: "hand_delivery" | "shipping" | "both";
+  gender_preference: "femme" | "homme" | null;
+  preferred_brands: string[];
+  preferred_materials: string[];
+  preferred_colors: string[];
 }
 
 export interface AuthPromptOptions {
@@ -84,12 +88,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadProfile = useCallback(async (uid: string) => {
     const supabase = getSupabaseClient();
     if (!supabase) return;
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("profiles")
-      .select("id, username, full_name, city, phone_number, age, transaction_mode")
+      .select(
+        "id, username, full_name, city, phone_number, age, transaction_mode, gender_preference, preferred_brands, preferred_materials, preferred_colors"
+      )
       .eq("id", uid)
       .maybeSingle();
-    if (data) setProfile(data as UserProfile);
+
+    if (!error && data) {
+      setProfile({
+        ...(data as Omit<UserProfile, "preferred_brands" | "preferred_materials" | "preferred_colors">),
+        preferred_brands: Array.isArray(data.preferred_brands) ? data.preferred_brands : [],
+        preferred_materials: Array.isArray(data.preferred_materials) ? data.preferred_materials : [],
+        preferred_colors: Array.isArray(data.preferred_colors) ? data.preferred_colors : [],
+      });
+    }
   }, []);
 
   useEffect(() => {

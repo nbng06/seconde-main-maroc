@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { useAuth } from "@/lib/use-auth";
+import { trackUserEvent } from "@/lib/personalization";
 
 const LEGACY_STORAGE_KEY = "sahla_favorites_v1";
 const PENDING_FAV_KEY = "sahla_pending_favorite";
@@ -198,6 +199,12 @@ export function useFavorites() {
           }
         } else {
           writeDemoFavs(user.id, next);
+        }
+        if (!wasLiked) {
+          trackUserEvent(user.id, {
+            event_type: "favorite_add",
+            listing_ref: id,
+          });
         }
         return { ok: true, requiresAuth: false as const };
       } catch {

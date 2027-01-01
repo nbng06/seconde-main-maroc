@@ -76,6 +76,10 @@ create table if not exists public.profiles (
   age smallint check (age is null or (age between 16 and 120)),
   transaction_mode text not null default 'both'
     check (transaction_mode in ('hand_delivery', 'shipping', 'both')),
+  gender_preference text check (gender_preference is null or gender_preference in ('femme', 'homme')),
+  preferred_brands text[] not null default '{}',
+  preferred_materials text[] not null default '{}',
+  preferred_colors text[] not null default '{}',
   is_verified boolean not null default false,
   created_at timestamptz not null default timezone('utc', now()),
   updated_at timestamptz not null default timezone('utc', now())
@@ -95,6 +99,8 @@ security definer set search_path = public
 as $$
 declare
   base_username text;
+  raw_gender text;
+  safe_gender text;
 begin
   base_username := regexp_replace(lower(split_part(coalesce(new.email, 'membre'), '@', 1)), '[^a-z0-9_]', '_', 'g');
   if char_length(base_username) < 3 then
@@ -102,14 +108,23 @@ begin
   end if;
   base_username := base_username || '_' || substr(replace(new.id::text, '-', ''), 1, 6);
 
-  insert into public.profiles (id, username, full_name, city)
+  raw_gender := lower(trim(coalesce(new.raw_user_meta_data ->> 'gender_preference', '')));
+  if raw_gender in ('femme', 'homme') then
+    safe_gender := raw_gender;
+  else
+    safe_gender := null;
+  end if;
+
+  insert into public.profiles (id, username, full_name, city, gender_preference)
   values (
     new.id,
     base_username,
     coalesce(new.raw_user_meta_data ->> 'full_name', split_part(coalesce(new.email, 'Membre'), '@', 1)),
-    coalesce(nullif(trim(new.raw_user_meta_data ->> 'city'), ''), 'Casablanca')
+    coalesce(nullif(trim(new.raw_user_meta_data ->> 'city'), ''), 'Casablanca'),
+    safe_gender
   )
-  on conflict (id) do nothing;
+  on conflict (id) do update set
+    gender_preference = coalesce(public.profiles.gender_preference, excluded.gender_preference);
   return new;
 end;
 $$;
@@ -485,3 +500,39 @@ create policy "sourcing_inventory_public_read"
   using (is_available = true);
 
 grant select on public.sourcing_inventory to anon, authenticated;
+
+-- ----------------------------------------------------------------------------
+-- Table privée : user_events (signaux de personnalisation, loi 09-08)
+-- ----------------------------------------------------------------------------
+
+create table if not exists public.user_events (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  event_type text not null
+    check (event_type in ('view_listing', 'favorite_add', 'filter_brand', 'filter_material', 'filter_color', 'whatsapp_click')),
+  department text,
+  brand_slug text,
+  material_slug text,
+  color text,
+  listing_ref text,
+  created_at timestamptz not null default timezone('utc', now())
+);
+
+create index if not exists idx_user_events_user_recent
+  on public.user_events (user_id, created_at desc);
+
+alter table public.user_events enable row level security;
+
+drop policy if exists "user_events_read_own" on public.user_events;
+create policy "user_events_read_own"
+  on public.user_events for select using (auth.uid() = user_id);
+
+drop policy if exists "user_events_insert_own" on public.user_events;
+create policy "user_events_insert_own"
+  on public.user_events for insert with check (auth.uid() = user_id);
+
+drop policy if exists "user_events_delete_own" on public.user_events;
+create policy "user_events_delete_own"
+  on public.user_events for delete using (auth.uid() = user_id);
+
+grant select, insert, delete on public.user_events to authenticated;

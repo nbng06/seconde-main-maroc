@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
@@ -14,6 +14,13 @@ import {
   isCityOpen,
 } from "@/lib/taxonomy";
 import { useCatalogRefs } from "@/lib/catalog-refs";
+import { useAuth } from "@/lib/use-auth";
+import {
+  fetchRecentUserEvents,
+  rankListingsForUser,
+  trackUserEvent,
+  type UserEventRow,
+} from "@/lib/personalization";
 import { DEMO_LISTINGS } from "@/data/demo-listings";
 import { fetchPublicMarketplaceListings } from "@/lib/listings-service";
 import type { ListingRecord } from "@/lib/types";
@@ -22,7 +29,7 @@ import { CityWaitlistCard } from "@/components/CityWaitlistCard";
 import { SearchableSelect } from "@/components/SearchableSelect";
 import { EDITORIAL_EASE } from "@/components/MotionPrimitives";
 
-type SortMode = "newest" | "price_asc" | "price_desc";
+type SortMode = "recommended" | "newest" | "price_asc" | "price_desc";
 
 export function CatalogBrowser() {
   const searchParams = useSearchParams();
@@ -32,7 +39,10 @@ export function CatalogBrowser() {
   const initialCity = searchParams.get("city") || "";
   const initialQ = searchParams.get("q") || "";
 
+  const { user, profile } = useAuth();
   const { brands, materials } = useCatalogRefs();
+  const appliedUserDefaultRef = useRef(false);
+  const [userEvents, setUserEvents] = useState<UserEventRow[]>([]);
   const [liveListings, setLiveListings] = useState<ListingRecord[]>([]);
   const [query, setQuery] = useState(initialQ);
   const [department, setDepartment] = useState(initialDept);
@@ -46,6 +56,31 @@ export function CatalogBrowser() {
   const [maxPrice, setMaxPrice] = useState("");
   const [sort, setSort] = useState<SortMode>("newest");
   const [filtersOpen, setFiltersOpen] = useState(false);
+
+  // Applique le rayon et le tri "Pour vous" une seule fois pour un utilisateur connecté
+  useEffect(() => {
+    if (!user || !profile || appliedUserDefaultRef.current) return;
+    appliedUserDefaultRef.current = true;
+    if (!initialDept && !initialBrand && !initialMat && !initialQ && profile.gender_preference) {
+      setDepartment(profile.gender_preference);
+    }
+    setSort("recommended");
+  }, [user, profile, initialDept, initialBrand, initialMat, initialQ]);
+
+  useEffect(() => {
+    if (!user) {
+      appliedUserDefaultRef.current = false;
+      setUserEvents((prev) => (prev.length === 0 ? prev : []));
+      return;
+    }
+    let mounted = true;
+    fetchRecentUserEvents(user.id).then((rows) => {
+      if (mounted) setUserEvents(rows);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [user]);
 
   const brandOptions = useMemo(
     () => brands.map((b) => ({ value: b.slug, label: b.name })),
@@ -182,6 +217,9 @@ export function CatalogBrowser() {
       return true;
     });
 
+    if (sort === "recommended") {
+      return rankListingsForUser(list, profile, userEvents);
+    }
     if (sort === "price_asc") {
       return [...list].sort((a, b) => a.price_mad - b.price_mad);
     }
@@ -191,7 +229,7 @@ export function CatalogBrowser() {
     return [...list].sort(
       (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     );
-  }, [catalogSource, query, department, category, brand, material, color, condition, size, city, maxPrice, sort]);
+  }, [catalogSource, query, department, category, brand, material, color, condition, size, city, maxPrice, sort, profile, userEvents]);
 
   const activeFilterCount = [
     category,
@@ -293,6 +331,7 @@ export function CatalogBrowser() {
             onChange={(e) => setSort(e.target.value as SortMode)}
             className="rounded-full border border-[#E5E2DC] bg-white px-3.5 py-2 text-xs text-[#111110] focus:border-[#111110] focus:outline-none"
           >
+            {user && <option value="recommended">Pour vous</option>}
             <option value="newest">Plus récents</option>
             <option value="price_asc">Prix croissant</option>
             <option value="price_desc">Prix décroissant</option>
@@ -365,7 +404,16 @@ export function CatalogBrowser() {
                   <SearchableSelect
                     id="filter-brand"
                     value={brand}
-                    onChange={setBrand}
+                    onChange={(nextBrand) => {
+                      setBrand(nextBrand);
+                      if (nextBrand) {
+                        trackUserEvent(user?.id, {
+                          event_type: "filter_brand",
+                          brand_slug: nextBrand,
+                          department: department || null,
+                        });
+                      }
+                    }}
                     options={brandOptions}
                     allLabel="Toutes les marques"
                     searchPlaceholder="Rechercher une marque…"
@@ -380,7 +428,16 @@ export function CatalogBrowser() {
                   <SearchableSelect
                     id="filter-material"
                     value={material}
-                    onChange={setMaterial}
+                    onChange={(nextMat) => {
+                      setMaterial(nextMat);
+                      if (nextMat) {
+                        trackUserEvent(user?.id, {
+                          event_type: "filter_material",
+                          material_slug: nextMat,
+                          department: department || null,
+                        });
+                      }
+                    }}
                     options={materialOptions}
                     allLabel="Toutes les matières"
                     searchPlaceholder="Rechercher une matière…"
@@ -395,7 +452,17 @@ export function CatalogBrowser() {
                   <select
                     id="filter-color"
                     value={color}
-                    onChange={(e) => setColor(e.target.value)}
+                    onChange={(e) => {
+                      const nextColor = e.target.value;
+                      setColor(nextColor);
+                      if (nextColor) {
+                        trackUserEvent(user?.id, {
+                          event_type: "filter_color",
+                          color: nextColor,
+                          department: department || null,
+                        });
+                      }
+                    }}
                     className="field-input"
                   >
                     <option value="">Toutes les couleurs</option>

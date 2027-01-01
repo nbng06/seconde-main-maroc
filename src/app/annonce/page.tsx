@@ -10,6 +10,8 @@ import { fetchListingsByIds } from "@/lib/listings-service";
 import { ListingGallery } from "@/components/ListingGallery";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { ReportListingButton } from "@/components/ReportListingButton";
+import { useAuth } from "@/lib/use-auth";
+import { trackUserEvent } from "@/lib/personalization";
 import type { ListingRecord } from "@/lib/types";
 
 function formatAddedDate(iso: string): string {
@@ -37,6 +39,7 @@ function formatComposition(listing: ListingRecord): string {
 function LiveListingContent() {
   const searchParams = useSearchParams();
   const id = searchParams.get("id") || "";
+  const { user } = useAuth();
   const [listing, setListing] = useState<ListingRecord | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -58,6 +61,18 @@ function LiveListingContent() {
       mounted = false;
     };
   }, [id]);
+
+  useEffect(() => {
+    if (!user || !listing) return;
+    trackUserEvent(user.id, {
+      event_type: "view_listing",
+      listing_ref: listing.id,
+      department: listing.department,
+      brand_slug: listing.brand_slug,
+      material_slug: listing.primary_material_slug,
+      color: listing.color,
+    });
+  }, [user, listing]);
 
   if (loading) {
     return (

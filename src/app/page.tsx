@@ -1,47 +1,20 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { DEMO_LISTINGS } from "@/data/demo-listings";
 import { assetPath } from "@/lib/paths";
 import { HeroShowcase } from "@/components/HeroShowcase";
-import { ListingCard } from "@/components/ListingCard";
+import { PersonalizedHomeGrid } from "@/components/PersonalizedHomeGrid";
 import { MaterialCarousel } from "@/components/MaterialCarousel";
 import { BrandGrid } from "@/components/BrandGrid";
 import { Reveal } from "@/components/MotionPrimitives";
 
 export default function HomePage() {
-  const currentListings = DEMO_LISTINGS.slice(0, 8);
-
   return (
     <div>
       {/* 1. Hero plein écran (100svh) */}
       <HeroShowcase />
 
-      {/* 2. En ce moment : 2 lignes × 4 colonnes */}
-      <section className="mx-auto max-w-7xl px-5 py-16 md:px-8 md:py-24">
-        <Reveal>
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-xs text-[#66635E]">Sélection actuelle</p>
-              <h2 className="mt-1 font-serif text-3xl text-[#111110] md:text-4xl">
-                En ce moment
-              </h2>
-            </div>
-            <Link
-              href="/catalogue"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#111110] underline underline-offset-4"
-            >
-              Voir tout le catalogue
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </Reveal>
-
-        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
-          {currentListings.map((item) => (
-            <ListingCard key={item.id} listing={item} />
-          ))}
-        </div>
-      </section>
+      {/* 2. En ce moment : 2 lignes × 4 colonnes (personnalisé si connecté) */}
+      <PersonalizedHomeGrid />
 
       {/* 3. Carrousel horizontal animé des matières (GSAP) */}
       <section className="border-y border-[#E5E2DC] bg-[#F2F0EB]/60 py-16 md:py-24">

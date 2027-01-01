@@ -37,6 +37,7 @@ function ConnexionContent() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [genderPreference, setGenderPreference] = useState<"femme" | "homme" | "">("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -59,6 +60,11 @@ function ConnexionContent() {
     e.preventDefault();
     setMessage(null);
     setError(null);
+
+    if (mode === "signup" && !genderPreference) {
+      setError("Veuillez sélectionner votre préférence (Femme ou Homme).");
+      return;
+    }
 
     if (mode === "signup" && password !== confirmPassword) {
       setError("Les deux mots de passe ne correspondent pas.");
@@ -89,6 +95,9 @@ function ConnexionContent() {
           password,
           options: {
             emailRedirectTo: getEmailRedirectUrl(nextPath),
+            data: {
+              gender_preference: genderPreference,
+            },
           },
         });
         if (err) throw err;
@@ -198,6 +207,31 @@ function ConnexionContent() {
               Inscription
             </button>
           </div>
+
+          {mode === "signup" && (
+            <div>
+              <p className="field-label">
+                Vous cherchez plutôt <span className="text-[#8B2635]">*</span>
+              </p>
+              <div className="grid grid-cols-2 gap-2.5">
+                {(["femme", "homme"] as const).map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    aria-pressed={genderPreference === g}
+                    onClick={() => setGenderPreference(g)}
+                    className={`rounded-xl border py-2.5 text-xs font-medium capitalize transition-colors ${
+                      genderPreference === g
+                        ? "border-[#111110] bg-[#111110] text-[#FAF9F6]"
+                        : "border-[#E5E2DC] bg-[#FAF9F6] text-[#4F4C47] hover:border-[#111110]"
+                    }`}
+                  >
+                    {g === "femme" ? "Femme" : "Homme"}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div>
             <label htmlFor="auth-email" className="field-label">
