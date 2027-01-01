@@ -56,7 +56,7 @@ values
   ('rl-cashmere-half-zip', 'Polo by Ralph Lauren', 'Pull demi-zip marine', 'Très bon état', '100 % cachemire · Fil italien', 'Taille M · Mesures sur demande', '/images/sourcing-rl-cashmere-zip.webp', false, true, 3),
   ('ballantyne-crew-grey', 'Ballantyne', 'Pull col rond gris chiné', 'Très bon état', '70 % laine, 30 % cachemire', 'Mesures sur demande', '/images/sourcing-ballantyne-crew.webp', false, true, 4),
   ('hugo-boss-trousers', 'Hugo Boss', 'Pantalon à pinces gris anthracite', 'Très bon état', '100 % laine vierge', 'Taille 42 · Mesures sur demande', '/images/sourcing-boss-trousers.webp', false, true, 5),
-  ('ralph-lauren-white-shirt', 'Ralph Lauren', 'Chemise blanche bouton-down', 'Très bon état', 'Non-Iron', 'Taille M (39) · Mesures sur demande', '/images/sourcing-rl-white-shirt.webp', false, true, 6),
+  ('ralph-lauren-white-shirt', 'Ralph Lauren', 'Chemise blanche bouton-down', 'Très bon état', '100 % coton · Non-Iron', 'Taille M (39) · Mesures sur demande', '/images/sourcing-rl-white-shirt.webp', false, true, 6),
   ('polo-rl-performance-zip', 'Polo Ralph Lauren', 'Veste zippée à capuche grise', 'Très bon état', '58 % polyester, 42 % coton', 'Taille L · Mesures sur demande', '/images/sourcing-rl-performance-hoodie.webp', false, true, 7)
 on conflict (slug) do update set
   brand_name = excluded.brand_name,

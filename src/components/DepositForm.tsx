@@ -2,25 +2,22 @@
 
 import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
-import { Upload, CheckCircle2, AlertCircle, X, Lock, Plus } from "lucide-react";
+import { Upload, CheckCircle2, AlertCircle, X, Lock } from "lucide-react";
 import {
-  ALL_MATERIALS,
   COLORS,
   CONDITIONS,
   DEPARTMENTS,
-  FEATURED_BRANDS,
-  NOBLE_MATERIALS,
   OPEN_CITIES,
-  OTHER_MATERIALS,
   SIZE_FORMATS,
-  SYNTHETIC_MATERIALS,
 } from "@/lib/taxonomy";
+import { useCatalogRefs } from "@/lib/catalog-refs";
 import {
   compressListingPhotoToWebP,
   type CompressedPhotoResult,
 } from "@/lib/image-compression";
 import { STORAGE_BUCKET, getSupabaseClient } from "@/lib/supabase/client";
 import { useAuth } from "@/lib/use-auth";
+import { SearchableSelect } from "@/components/SearchableSelect";
 import type { CompositionEntry, DepartmentSlug } from "@/lib/types";
 
 type PhotoSlotKey = "front" | "brand_tag" | "composition_tag";
@@ -55,15 +52,13 @@ interface SelectedMaterial {
 
 export function DepositForm() {
   const { user } = useAuth();
+  const { brands, materials } = useCatalogRefs();
 
   const [department, setDepartment] = useState<DepartmentSlug>("homme");
   const [categorySlug, setCategorySlug] = useState("homme-vetements");
-  const [brandSlug, setBrandSlug] = useState("ralph-lauren");
+  const [brandSlug, setBrandSlug] = useState("");
   const [color, setColor] = useState("Bleu marine");
-  const [selectedMaterials, setSelectedMaterials] = useState<SelectedMaterial[]>([
-    { slug: "laine", name: "Laine", pct: "100" },
-  ]);
-  const [materialToAdd, setMaterialToAdd] = useState("");
+  const [selectedMaterials, setSelectedMaterials] = useState<SelectedMaterial[]>([]);
   const [condition, setCondition] = useState("very_good");
   const [sizeLabel, setSizeLabel] = useState("M");
   const [city, setCity] = useState<string>(OPEN_CITIES[0]);
@@ -99,6 +94,11 @@ export function DepositForm() {
     return fmt?.values ?? SIZE_FORMATS.men_apparel.values;
   }, [categories, categorySlug]);
 
+  const brandOptions = useMemo(
+    () => brands.map((b) => ({ value: b.slug, label: b.name })),
+    [brands]
+  );
+
   const totalPct = useMemo(() => {
     return selectedMaterials.reduce((sum, m) => {
       const n = Number(m.pct);
@@ -116,6 +116,14 @@ export function DepositForm() {
     [selectedMaterials]
   );
 
+  const availableMaterialOptions = useMemo(
+    () =>
+      materials
+        .filter((m) => !usedSlugs.has(m.slug))
+        .map((m) => ({ value: m.slug, label: m.name, group: m.group })),
+    [materials, usedSlugs]
+  );
+
   const allThreeDistinctUploaded = useMemo(() => {
     const { front, brand_tag, composition_tag } = photos;
     if (!front || !brand_tag || !composition_tag) return false;
@@ -129,13 +137,12 @@ export function DepositForm() {
 
   function addMaterial(slug: string) {
     if (!slug || usedSlugs.has(slug)) return;
-    const mat = ALL_MATERIALS.find((m) => m.slug === slug);
+    const mat = materials.find((m) => m.slug === slug);
     if (!mat) return;
     setSelectedMaterials((prev) => [
       ...prev,
       { slug: mat.slug, name: mat.name, pct: "" },
     ]);
-    setMaterialToAdd("");
   }
 
   function updateMaterialPct(slug: string, pct: string) {
@@ -196,6 +203,12 @@ export function DepositForm() {
     if (!allThreeDistinctUploaded) {
       setSubmitState("error");
       setSubmitMessage("Ajoutez les 3 photos avant de publier.");
+      return;
+    }
+
+    if (!brandSlug) {
+      setSubmitState("error");
+      setSubmitMessage("Sélectionnez une marque.");
       return;
     }
 
@@ -321,7 +334,6 @@ export function DepositForm() {
         .from("listings")
         .insert({ ...basePayload, composition_details: orderedMaterials });
 
-      // Rétrocompatibilité si la colonne composition_details n'est pas encore créée
       if (
         insertRes.error &&
         insertRes.error.message.toLowerCase().includes("composition_details")
@@ -430,7 +442,7 @@ export function DepositForm() {
         <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <div className="sm:col-span-2 lg:col-span-3">
             <label htmlFor="deposit-title" className="field-label">
-              Titre
+              Titre <span className="text-[#8B2635]">*</span>
             </label>
             <input
               id="deposit-title"
@@ -446,10 +458,11 @@ export function DepositForm() {
 
           <div>
             <label htmlFor="deposit-department" className="field-label">
-              Rayon
+              Rayon <span className="text-[#8B2635]">*</span>
             </label>
             <select
               id="deposit-department"
+              required
               value={department}
               onChange={(e) => {
                 const next = e.target.value as DepartmentSlug;
@@ -472,10 +485,11 @@ export function DepositForm() {
 
           <div>
             <label htmlFor="deposit-category" className="field-label">
-              Catégorie
+              Catégorie <span className="text-[#8B2635]">*</span>
             </label>
             <select
               id="deposit-category"
+              required
               value={categorySlug}
               onChange={(e) => {
                 const nextCatSlug = e.target.value;
@@ -496,28 +510,27 @@ export function DepositForm() {
 
           <div>
             <label htmlFor="deposit-brand" className="field-label">
-              Marque
+              Marque <span className="text-[#8B2635]">*</span>
             </label>
-            <select
+            <SearchableSelect
               id="deposit-brand"
               value={brandSlug}
-              onChange={(e) => setBrandSlug(e.target.value)}
-              className="field-input"
-            >
-              {FEATURED_BRANDS.map((b) => (
-                <option key={b.slug} value={b.slug}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
+              onChange={setBrandSlug}
+              options={brandOptions}
+              placeholder="Choisir une marque"
+              searchPlaceholder="Rechercher une marque…"
+              emptyLabel="Aucun résultat"
+              required
+            />
           </div>
 
           <div>
             <label htmlFor="deposit-condition" className="field-label">
-              État
+              État <span className="text-[#8B2635]">*</span>
             </label>
             <select
               id="deposit-condition"
+              required
               value={condition}
               onChange={(e) => setCondition(e.target.value)}
               className="field-input"
@@ -532,10 +545,11 @@ export function DepositForm() {
 
           <div>
             <label htmlFor="deposit-size" className="field-label">
-              Taille
+              Taille <span className="text-[#8B2635]">*</span>
             </label>
             <select
               id="deposit-size"
+              required
               value={sizeLabel}
               onChange={(e) => setSizeLabel(e.target.value)}
               className="field-input"
@@ -550,10 +564,11 @@ export function DepositForm() {
 
           <div>
             <label htmlFor="deposit-color" className="field-label">
-              Couleur
+              Couleur <span className="text-[#8B2635]">*</span>
             </label>
             <select
               id="deposit-color"
+              required
               value={color}
               onChange={(e) => setColor(e.target.value)}
               className="field-input"
@@ -566,11 +581,11 @@ export function DepositForm() {
             </select>
           </div>
 
-          {/* Composition multi-matières */}
+          {/* Composition multi-matières avec recherche */}
           <div className="sm:col-span-2 lg:col-span-3">
             <div className="flex items-center justify-between gap-2">
               <label htmlFor="deposit-add-material" className="field-label mb-0">
-                Composition (une ou plusieurs matières)
+                Composition <span className="text-[#8B2635]">*</span>
               </label>
               {hasPctValues && (
                 <span
@@ -622,54 +637,28 @@ export function DepositForm() {
               </div>
             )}
 
-            <div className="mt-3 flex items-center gap-2.5 sm:max-w-xs">
-              <select
+            <div className="mt-3 sm:max-w-xs">
+              <SearchableSelect
                 id="deposit-add-material"
-                value={materialToAdd}
-                onChange={(e) => addMaterial(e.target.value)}
-                className="field-input"
-              >
-                <option value="">+ Ajouter une matière…</option>
-                <optgroup label="Matières naturelles">
-                  {NOBLE_MATERIALS.filter((m) => !usedSlugs.has(m.slug)).map((m) => (
-                    <option key={m.slug} value={m.slug}>
-                      {m.name}
-                    </option>
-                  ))}
-                </optgroup>
-                <optgroup label="Autres fibres">
-                  {OTHER_MATERIALS.filter((m) => !usedSlugs.has(m.slug)).map((m) => (
-                    <option key={m.slug} value={m.slug}>
-                      {m.name}
-                    </option>
-                  ))}
-                </optgroup>
-                <optgroup label="Synthétiques">
-                  {SYNTHETIC_MATERIALS.filter((m) => !usedSlugs.has(m.slug)).map((m) => (
-                    <option key={m.slug} value={m.slug}>
-                      {m.name}
-                    </option>
-                  ))}
-                </optgroup>
-              </select>
-              {materialToAdd && (
-                <button
-                  type="button"
-                  onClick={() => addMaterial(materialToAdd)}
-                  className="btn-secondary shrink-0 px-3 py-2 text-xs"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </button>
-              )}
+                value=""
+                onChange={addMaterial}
+                options={availableMaterialOptions}
+                placeholder="+ Ajouter une matière"
+                searchPlaceholder="Rechercher une matière…"
+                emptyLabel="Aucun résultat"
+                resetOnSelect
+                disabled={availableMaterialOptions.length === 0}
+              />
             </div>
           </div>
 
           <div>
             <label htmlFor="deposit-city" className="field-label">
-              Ville
+              Ville <span className="text-[#8B2635]">*</span>
             </label>
             <select
               id="deposit-city"
+              required
               value={city}
               onChange={(e) => setCity(e.target.value)}
               className="field-input"
@@ -684,7 +673,7 @@ export function DepositForm() {
 
           <div>
             <label htmlFor="deposit-price" className="field-label">
-              Prix (MAD)
+              Prix (MAD) <span className="text-[#8B2635]">*</span>
             </label>
             <input
               id="deposit-price"
@@ -700,7 +689,7 @@ export function DepositForm() {
 
           <div className="sm:col-span-2 lg:col-span-3">
             <label htmlFor="deposit-measurements" className="field-label">
-              Mesures à plat (recommandé)
+              Mesures à plat <span className="font-normal text-[#8E8A82]">(optionnel)</span>
             </label>
             <input
               id="deposit-measurements"
@@ -714,7 +703,7 @@ export function DepositForm() {
 
           <div className="sm:col-span-2 lg:col-span-3">
             <label htmlFor="deposit-description" className="field-label">
-              Description (entretien, défauts éventuels)
+              Description <span className="text-[#8B2635]">*</span>
             </label>
             <textarea
               id="deposit-description"
@@ -723,7 +712,7 @@ export function DepositForm() {
               rows={4}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Décrivez le tombé, la coupe et tout détail utile…"
+              placeholder="Décrivez le tombé, la coupe, l’entretien et tout défaut éventuel…"
               className="field-input"
             />
           </div>

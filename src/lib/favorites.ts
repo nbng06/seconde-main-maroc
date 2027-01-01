@@ -8,6 +8,7 @@ const LEGACY_STORAGE_KEY = "sahla_favorites_v1";
 const PENDING_FAV_KEY = "sahla_pending_favorite";
 const EVENT_NAME = "sahla:favorites-changed";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const EMPTY_IDS: string[] = [];
 
 export function isUuid(value: string): boolean {
   return UUID_RE.test(value);
@@ -217,7 +218,7 @@ export function useFavorites() {
   );
 
   return {
-    favoriteIds: user ? favoriteIds : [],
+    favoriteIds: user ? favoriteIds : EMPTY_IDS,
     toggleFavorite,
     isFavorite,
     pendingId,

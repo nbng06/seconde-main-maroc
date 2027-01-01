@@ -18,12 +18,12 @@ export default function FavorisPage() {
 
   useEffect(() => {
     if (!user) {
-      setLiveListings([]);
+      setLiveListings((prev) => (prev.length === 0 ? prev : []));
       return;
     }
     const uuidIds = favoriteIds.filter(isUuid);
     if (uuidIds.length === 0) {
-      setLiveListings([]);
+      setLiveListings((prev) => (prev.length === 0 ? prev : []));
       return;
     }
 

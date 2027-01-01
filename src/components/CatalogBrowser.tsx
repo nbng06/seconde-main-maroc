@@ -9,19 +9,17 @@ import {
   COLORS,
   CONDITIONS,
   DEPARTMENTS,
-  FEATURED_BRANDS,
-  NOBLE_MATERIALS,
   OPEN_CITIES,
-  OTHER_MATERIALS,
   SIZE_FORMATS,
-  SYNTHETIC_MATERIALS,
   isCityOpen,
 } from "@/lib/taxonomy";
+import { useCatalogRefs } from "@/lib/catalog-refs";
 import { DEMO_LISTINGS } from "@/data/demo-listings";
 import { fetchPublicMarketplaceListings } from "@/lib/listings-service";
 import type { ListingRecord } from "@/lib/types";
 import { ListingCard } from "@/components/ListingCard";
 import { CityWaitlistCard } from "@/components/CityWaitlistCard";
+import { SearchableSelect } from "@/components/SearchableSelect";
 import { EDITORIAL_EASE } from "@/components/MotionPrimitives";
 
 type SortMode = "newest" | "price_asc" | "price_desc";
@@ -34,6 +32,7 @@ export function CatalogBrowser() {
   const initialCity = searchParams.get("city") || "";
   const initialQ = searchParams.get("q") || "";
 
+  const { brands, materials } = useCatalogRefs();
   const [liveListings, setLiveListings] = useState<ListingRecord[]>([]);
   const [query, setQuery] = useState(initialQ);
   const [department, setDepartment] = useState(initialDept);
@@ -47,6 +46,28 @@ export function CatalogBrowser() {
   const [maxPrice, setMaxPrice] = useState("");
   const [sort, setSort] = useState<SortMode>("newest");
   const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const brandOptions = useMemo(
+    () => brands.map((b) => ({ value: b.slug, label: b.name })),
+    [brands]
+  );
+
+  const materialOptions = useMemo(
+    () => materials.map((m) => ({ value: m.slug, label: m.name, group: m.group })),
+    [materials]
+  );
+
+  const cityOptions = useMemo(
+    () => [
+      ...OPEN_CITIES.map((c) => ({ value: c, label: c, group: "Disponibles" })),
+      ...ALL_CITIES_MOROCCO.filter((c) => !isCityOpen(c)).map((c) => ({
+        value: c,
+        label: `${c} (bientôt)`,
+        group: "Bientôt",
+      })),
+    ],
+    []
+  );
 
   // Le catalogue affiche uniquement les annonces vendeurs Maroc (`public.listings`).
   // Les pièces personnelles Sourcing vivent séparément dans `public.sourcing_inventory`.
@@ -296,11 +317,11 @@ export function CatalogBrowser() {
       <AnimatePresence>
         {filtersOpen && (
           <motion.section
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
-            className="overflow-hidden"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+            className="relative z-20"
           >
             <div className="mt-4 rounded-2xl border border-[#E5E2DC] bg-white p-5">
               <div className="mb-4 flex items-center justify-between">
@@ -341,54 +362,30 @@ export function CatalogBrowser() {
                   <label htmlFor="filter-brand" className="field-label">
                     Marque
                   </label>
-                  <select
+                  <SearchableSelect
                     id="filter-brand"
                     value={brand}
-                    onChange={(e) => setBrand(e.target.value)}
-                    className="field-input"
-                  >
-                    <option value="">Toutes les marques</option>
-                    {FEATURED_BRANDS.map((b) => (
-                      <option key={b.slug} value={b.slug}>
-                        {b.name}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setBrand}
+                    options={brandOptions}
+                    allLabel="Toutes les marques"
+                    searchPlaceholder="Rechercher une marque…"
+                    emptyLabel="Aucun résultat"
+                  />
                 </div>
 
                 <div>
                   <label htmlFor="filter-material" className="field-label">
                     Matière
                   </label>
-                  <select
+                  <SearchableSelect
                     id="filter-material"
                     value={material}
-                    onChange={(e) => setMaterial(e.target.value)}
-                    className="field-input"
-                  >
-                    <option value="">Toutes les matières</option>
-                    <optgroup label="Matières naturelles">
-                      {NOBLE_MATERIALS.map((m) => (
-                        <option key={m.slug} value={m.slug}>
-                          {m.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="Autres fibres">
-                      {OTHER_MATERIALS.map((m) => (
-                        <option key={m.slug} value={m.slug}>
-                          {m.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="Synthétiques">
-                      {SYNTHETIC_MATERIALS.map((m) => (
-                        <option key={m.slug} value={m.slug}>
-                          {m.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                  </select>
+                    onChange={setMaterial}
+                    options={materialOptions}
+                    allLabel="Toutes les matières"
+                    searchPlaceholder="Rechercher une matière…"
+                    emptyLabel="Aucun résultat"
+                  />
                 </div>
 
                 <div>
@@ -456,28 +453,15 @@ export function CatalogBrowser() {
                   <label htmlFor="filter-city" className="field-label">
                     Ville
                   </label>
-                  <select
+                  <SearchableSelect
                     id="filter-city"
                     value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    className="field-input"
-                  >
-                    <option value="">Toutes les villes</option>
-                    <optgroup label="Disponibles">
-                      {OPEN_CITIES.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="Bientôt">
-                      {ALL_CITIES_MOROCCO.filter((c) => !isCityOpen(c)).map((c) => (
-                        <option key={c} value={c}>
-                          {c} (bientôt)
-                        </option>
-                      ))}
-                    </optgroup>
-                  </select>
+                    onChange={setCity}
+                    options={cityOptions}
+                    allLabel="Toutes les villes"
+                    searchPlaceholder="Rechercher une ville…"
+                    emptyLabel="Aucun résultat"
+                  />
                 </div>
 
                 <div>

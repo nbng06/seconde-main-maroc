@@ -9,6 +9,25 @@ const DEFAULT_WHATSAPP =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/[^0-9]/g, "") ||
   "33646371007";
 
+const QUICK_TEMPLATES = [
+  {
+    label: "Chemise Oxford",
+    text: "Chemise Polo Ralph Lauren en coton Oxford, coupe Custom Fit, couleur blanche.",
+  },
+  {
+    label: "Pull cachemire",
+    text: "Pull 100 % cachemire (col rond ou demi-zip), couleur neutre (marine, gris ou camel).",
+  },
+  {
+    label: "Sneakers",
+    text: "Paire de sneakers On ou New Balance en très bon état, coloris clair.",
+  },
+  {
+    label: "Pantalon laine",
+    text: "Pantalon à pinces 100 % laine (Hugo Boss, Boggi Milano ou équivalent), gris anthracite ou marine.",
+  },
+];
+
 export function SourcingForm() {
   const [name, setName] = useState("");
   const [city, setCity] = useState("Casablanca");
@@ -71,7 +90,7 @@ export function SourcingForm() {
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="sourcing-name" className="field-label">
-            Prénom
+            Prénom <span className="text-[#8B2635]">*</span>
           </label>
           <input
             id="sourcing-name"
@@ -86,10 +105,11 @@ export function SourcingForm() {
 
         <div>
           <label htmlFor="sourcing-city" className="field-label">
-            Ville
+            Ville <span className="text-[#8B2635]">*</span>
           </label>
           <select
             id="sourcing-city"
+            required
             value={city}
             onChange={(e) => setCity(e.target.value)}
             className="field-input"
@@ -103,9 +123,23 @@ export function SourcingForm() {
         </div>
 
         <div className="sm:col-span-2">
-          <label htmlFor="sourcing-request" className="field-label">
-            Votre recherche (marque, modèle, matière, couleur…)
-          </label>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor="sourcing-request" className="field-label mb-0">
+              Votre recherche (marque, modèle, matière, couleur…) <span className="text-[#8B2635]">*</span>
+            </label>
+          </div>
+          <div className="mb-2.5 flex flex-wrap gap-1.5">
+            {QUICK_TEMPLATES.map((tpl) => (
+              <button
+                key={tpl.label}
+                type="button"
+                onClick={() => setRequest(tpl.text)}
+                className="rounded-full border border-[#E5E2DC] bg-[#FAF9F6] px-3 py-1 text-[11px] text-[#4F4C47] transition-colors hover:border-[#111110] hover:text-[#111110]"
+              >
+                + {tpl.label}
+              </button>
+            ))}
+          </div>
           <textarea
             id="sourcing-request"
             required

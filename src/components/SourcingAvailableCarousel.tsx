@@ -70,7 +70,7 @@ const AVAILABLE_PIECES: AvailablePiece[] = [
     brand: "Ralph Lauren",
     title: "Chemise blanche bouton-down",
     condition: "Très bon état",
-    metaLine: "Non-Iron",
+    metaLine: "100 % coton · Non-Iron",
     sizeLine: "Taille M (39) · Mesures sur demande",
     image: "/images/sourcing-rl-white-shirt.webp",
   },

@@ -182,7 +182,7 @@ export function Navbar() {
 
             {/* Zone centrale : Navigation principale */}
             <nav
-              className="mt-10 flex flex-col divide-y divide-[#E5E2DC]/80"
+              className="mt-8 flex flex-col divide-y divide-[#E5E2DC]/75"
               aria-label="Navigation mobile"
             >
               {NAV_LINKS.map((link) => {
@@ -192,8 +192,10 @@ export function Navbar() {
                     key={link.href}
                     href={link.href}
                     onClick={() => setOpen(false)}
-                    className={`py-4 font-serif text-3xl tracking-[-0.01em] transition-colors ${
-                      active ? "text-[#111110]" : "text-[#4F4C47] hover:text-[#111110]"
+                    className={`py-3.5 text-[17px] tracking-[-0.01em] transition-colors ${
+                      active
+                        ? "font-medium text-[#111110]"
+                        : "font-normal text-[#4F4C47] hover:text-[#111110]"
                     }`}
                   >
                     {link.label}
