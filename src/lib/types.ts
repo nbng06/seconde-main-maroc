@@ -18,7 +18,14 @@ export interface CompositionEntry {
   pct: number | null;
 }
 
-export type ListingStatus = "draft" | "pending_review" | "active" | "reserved" | "sold" | "archived";
+export type ListingStatus =
+  | "draft"
+  | "pending_review"
+  | "changes_requested"
+  | "active"
+  | "reserved"
+  | "sold"
+  | "archived";
 
 export interface ListingRecord {
   id: string;
@@ -55,6 +62,9 @@ export interface ListingRecord {
   photo_brand_tag_url: string;
   photo_composition_tag_url: string;
   status?: ListingStatus;
+  moderation_reason?: string | null;
+  moderation_note?: string | null;
+  reviewed_at?: string | null;
   created_at: string;
   is_demo?: boolean;
 }

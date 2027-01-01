@@ -25,6 +25,9 @@ interface RawSupabaseListing {
   photo_brand_tag_url: string;
   photo_composition_tag_url: string;
   status: ListingStatus;
+  moderation_reason?: string | null;
+  moderation_note?: string | null;
+  reviewed_at?: string | null;
   created_at: string;
   profiles?: {
     username?: string | null;
@@ -101,6 +104,9 @@ function mapRow(row: RawSupabaseListing): ListingRecord {
     photo_brand_tag_url: row.photo_brand_tag_url,
     photo_composition_tag_url: row.photo_composition_tag_url,
     status: row.status,
+    moderation_reason: row.moderation_reason ?? null,
+    moderation_note: row.moderation_note ?? null,
+    reviewed_at: row.reviewed_at ?? null,
     created_at: row.created_at,
     is_demo: false,
   };
@@ -122,7 +128,7 @@ const SELECT_WITH_DETAILS = `
   id, seller_id, title, description, condition, size_label, measurements, color,
   composition_percentage, composition_details, price_mad, city,
   photo_front_url, photo_brand_tag_url, photo_composition_tag_url,
-  status, created_at,
+  status, moderation_reason, moderation_note, reviewed_at, created_at,
   profiles:seller_id (username, full_name, age, city, phone_number, transaction_mode, is_verified),
   categories:category_id (slug, name, department),
   brands:brand_id (slug, name),
@@ -188,11 +194,15 @@ export async function updateMyListing(
   id: string,
   patch: {
     title?: string;
+    description?: string;
     price_mad?: number;
     size_label?: string;
     condition?: ConditionCode;
     city?: string;
     status?: ListingStatus;
+    photo_front_url?: string;
+    photo_brand_tag_url?: string;
+    photo_composition_tag_url?: string;
   }
 ) {
   const supabase = getSupabaseClient();

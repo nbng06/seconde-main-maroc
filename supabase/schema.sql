@@ -39,6 +39,7 @@ begin
     create type public.listing_status as enum (
       'draft',
       'pending_review',
+      'changes_requested',
       'active',
       'reserved',
       'sold',
@@ -223,6 +224,9 @@ create table if not exists public.listings (
   extra_photo_urls text[] not null default '{}',
 
   status public.listing_status not null default 'pending_review',
+  moderation_reason text,
+  moderation_note text,
+  reviewed_at timestamptz,
   created_at timestamptz not null default timezone('utc', now()),
   updated_at timestamptz not null default timezone('utc', now()),
 
@@ -266,13 +270,27 @@ returns trigger
 language plpgsql
 as $$
 begin
-  if new.status is distinct from old.status then
-    if current_user = 'anon' then
-      raise exception 'Modification du statut non autorisée.';
-    elsif current_user = 'authenticated' and not coalesce(public.is_admin(), false) then
-      if old.status in ('draft', 'pending_review', 'archived')
+  if current_user = 'anon' then
+    if new.status is distinct from old.status
+       or new.moderation_reason is distinct from old.moderation_reason
+       or new.moderation_note is distinct from old.moderation_note
+       or new.reviewed_at is distinct from old.reviewed_at then
+      raise exception 'Modification non autorisée.';
+    end if;
+  elsif current_user = 'authenticated' and not coalesce(public.is_admin(), false) then
+    if new.moderation_reason is distinct from old.moderation_reason
+       or new.moderation_note is distinct from old.moderation_note
+       or new.reviewed_at is distinct from old.reviewed_at then
+      raise exception 'Seul un administrateur peut modifier le retour de modération.';
+    end if;
+
+    if new.status is distinct from old.status then
+      if old.status in ('draft', 'pending_review', 'changes_requested', 'archived')
          and new.status in ('active', 'reserved', 'sold') then
         raise exception 'Seul un administrateur peut publier ou réactiver cette annonce.';
+      end if;
+      if old.status = 'archived' and new.status = 'pending_review' then
+        raise exception 'Une annonce refusée ne peut pas être renvoyée en vérification.';
       end if;
     end if;
   end if;
@@ -584,3 +602,35 @@ create policy "user_events_delete_own"
   on public.user_events for delete using (auth.uid() = user_id);
 
 grant select, insert, delete on public.user_events to authenticated;
+
+-- ----------------------------------------------------------------------------
+-- Table privée : notifications (retours de modération vendeur in-app)
+-- ----------------------------------------------------------------------------
+
+create table if not exists public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  type text not null check (type in ('listing_approved', 'listing_changes_requested', 'listing_rejected')),
+  title text not null,
+  body text not null,
+  listing_id uuid references public.listings (id) on delete cascade,
+  is_read boolean not null default false,
+  created_at timestamptz not null default timezone('utc', now())
+);
+
+create index if not exists idx_notifications_user_created
+  on public.notifications (user_id, created_at desc);
+
+alter table public.notifications enable row level security;
+
+drop policy if exists "notifications_read_own" on public.notifications;
+create policy "notifications_read_own"
+  on public.notifications for select to authenticated using (auth.uid() = user_id);
+
+drop policy if exists "notifications_update_own" on public.notifications;
+create policy "notifications_update_own"
+  on public.notifications for update to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+grant select, update on public.notifications to authenticated;

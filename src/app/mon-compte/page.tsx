@@ -4,6 +4,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Bell,
+  Camera,
   CheckCircle2,
   ExternalLink,
   Heart,
@@ -25,13 +27,15 @@ import {
   fetchMyListings,
   updateMyListing,
 } from "@/lib/listings-service";
-import { getSupabaseClient } from "@/lib/supabase/client";
+import { compressListingPhotoToWebP } from "@/lib/image-compression";
+import { getSupabaseClient, STORAGE_BUCKET } from "@/lib/supabase/client";
 import { assetPath } from "@/lib/paths";
 import type { ConditionCode } from "@/lib/types";
 
 type ListingState =
   | "draft"
   | "pending_review"
+  | "changes_requested"
   | "active"
   | "reserved"
   | "sold"
@@ -43,10 +47,14 @@ const STATE_META: Record<ListingState, { label: string; className: string }> = {
     label: "En vérification",
     className: "bg-[#F5EEDB] text-[#7A5B1F]",
   },
+  changes_requested: {
+    label: "À corriger",
+    className: "bg-[#F9EAE1] text-[#8F4324]",
+  },
   active: { label: "Disponible", className: "bg-[#EFECE6] text-[#111110]" },
   reserved: { label: "Réservée", className: "bg-[#F5EEDB] text-[#7A5B1F]" },
   sold: { label: "Vendue", className: "bg-[#E9E7E2] text-[#66635E]" },
-  archived: { label: "Archivée", className: "bg-[#E9E7E2] text-[#66635E]" },
+  archived: { label: "Refusée", className: "bg-[#E9E7E2] text-[#66635E]" },
 };
 
 function isPubliclyViewable(state: ListingState): boolean {
@@ -67,18 +75,31 @@ interface MyItem {
   id: string;
   brand: string;
   title: string;
+  description?: string;
   price: number;
   size: string;
   condition: ConditionCode;
   city: string;
   image: string;
   state: ListingState;
+  moderationReason?: string | null;
+  moderationNote?: string | null;
+  reviewedAt?: string | null;
+}
+
+interface SellerNotification {
+  id: string;
+  title: string;
+  body: string;
+  is_read: boolean;
+  created_at: string;
 }
 
 const PREVIEW_ITEMS: MyItem[] = DEMO_LISTINGS.slice(0, 3).map((l) => ({
   id: l.id,
   brand: l.brand_name,
   title: l.title,
+  description: l.description,
   price: l.price_mad,
   size: l.size_label,
   condition: l.condition,
@@ -107,8 +128,16 @@ export default function MonComptePage() {
   const [profileError, setProfileError] = useState<string | null>(null);
 
   const [items, setItems] = useState<MyItem[]>(PREVIEW_ITEMS);
+  const [notifications, setNotifications] = useState<SellerNotification[]>([]);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [editingItem, setEditingItem] = useState<MyItem | null>(null);
+  const [editPhotoFiles, setEditPhotoFiles] = useState<{
+    front: File | null;
+    brand: File | null;
+    composition: File | null;
+  }>({ front: null, brand: null, composition: null });
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!profile) return;
@@ -126,6 +155,7 @@ export default function MonComptePage() {
   useEffect(() => {
     if (!user) {
       setItems(PREVIEW_ITEMS);
+      setNotifications([]);
       return;
     }
 
@@ -138,22 +168,54 @@ export default function MonComptePage() {
             id: l.id,
             brand: l.brand_name,
             title: l.title,
+            description: l.description,
             price: l.price_mad,
             size: l.size_label,
             condition: l.condition,
             city: l.city,
             image: l.photo_front_url,
             state: l.status ?? "pending_review",
+            moderationReason: l.moderation_reason ?? null,
+            moderationNote: l.moderation_note ?? null,
+            reviewedAt: l.reviewed_at ?? null,
           }))
         );
       } else {
         setItems(PREVIEW_ITEMS);
       }
     });
+
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      supabase
+        .from("notifications")
+        .select("id, title, body, is_read, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(8)
+        .then(({ data }) => {
+          if (mounted && data) {
+            setNotifications(data as SellerNotification[]);
+          }
+        });
+    }
+
     return () => {
       mounted = false;
     };
   }, [user]);
+
+  async function markAllNotificationsRead() {
+    if (!user) return;
+    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
+    await supabase
+      .from("notifications")
+      .update({ is_read: true })
+      .eq("user_id", user.id)
+      .eq("is_read", false);
+  }
 
   useEffect(() => {
     if (!openMenuId) return;
@@ -246,23 +308,88 @@ export default function MonComptePage() {
     }
   }
 
+  function openEditModal(item: MyItem) {
+    setEditPhotoFiles({ front: null, brand: null, composition: null });
+    setEditError(null);
+    setEditingItem(item);
+    setOpenMenuId(null);
+  }
+
   async function saveEditedItem(e: FormEvent) {
     e.preventDefault();
     if (!editingItem) return;
+    setSavingEdit(true);
+    setEditError(null);
     const updated = editingItem;
-    setItems((prev) =>
-      prev.map((item) => (item.id === updated.id ? updated : item))
-    );
-    setEditingItem(null);
-    if (isUuid(updated.id)) {
-      await updateMyListing(updated.id, {
-        title: updated.title,
-        price_mad: updated.price,
-        size_label: updated.size,
-        condition: updated.condition,
-        city: updated.city,
-        ...(isModifiableStatus(updated.state) ? { status: updated.state } : {}),
-      }).catch(() => {});
+    const isResubmit = updated.state === "changes_requested";
+
+    try {
+      const photoPatch: {
+        photo_front_url?: string;
+        photo_brand_tag_url?: string;
+        photo_composition_tag_url?: string;
+      } = {};
+
+      if (isUuid(updated.id) && user) {
+        const supabase = getSupabaseClient();
+        const slots = [
+          { key: "front", col: "photo_front_url" },
+          { key: "brand", col: "photo_brand_tag_url" },
+          { key: "composition", col: "photo_composition_tag_url" },
+        ] as const;
+
+        if (supabase) {
+          for (const slot of slots) {
+            const rawFile = editPhotoFiles[slot.key];
+            if (!rawFile) continue;
+            const { file } = await compressListingPhotoToWebP(rawFile);
+            const path = `${user.id}/${updated.id}-${slot.key}-${Date.now()}.webp`;
+            const { error: upErr } = await supabase.storage
+              .from(STORAGE_BUCKET)
+              .upload(path, file, { contentType: "image/webp", upsert: false });
+            if (upErr) throw upErr;
+            const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+            photoPatch[slot.col] = data.publicUrl;
+          }
+        }
+
+        await updateMyListing(updated.id, {
+          title: updated.title,
+          description: updated.description,
+          price_mad: updated.price,
+          size_label: updated.size,
+          condition: updated.condition,
+          city: updated.city,
+          ...photoPatch,
+          ...(isResubmit
+            ? { status: "pending_review" }
+            : isModifiableStatus(updated.state)
+              ? { status: updated.state }
+              : {}),
+        });
+      }
+
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === updated.id
+            ? {
+                ...updated,
+                image: photoPatch.photo_front_url ?? updated.image,
+                state: isResubmit ? "pending_review" : updated.state,
+              }
+            : item
+        )
+      );
+      setEditingItem(null);
+      setEditPhotoFiles({ front: null, brand: null, composition: null });
+    } catch (err) {
+      setEditError(
+        err instanceof Error
+          ? err.message
+          : "Impossible de mettre à jour l’annonce."
+      );
+    } finally {
+      setSavingEdit(false);
     }
   }
 
@@ -569,6 +696,50 @@ export default function MonComptePage() {
         </form>
       </section>
 
+      {/* Notifications */}
+      {user && notifications.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex items-baseline justify-between">
+            <h2 className="flex items-center gap-2 font-serif text-2xl text-[#111110]">
+              <Bell className="h-5 w-5 text-[#66635E]" strokeWidth={1.6} />
+              Notifications
+            </h2>
+            {notifications.some((n) => !n.is_read) && (
+              <button
+                type="button"
+                onClick={() => void markAllNotificationsRead()}
+                className="text-xs text-[#66635E] underline underline-offset-4 hover:text-[#111110]"
+              >
+                Tout marquer comme lu
+              </button>
+            )}
+          </div>
+          <div className="divide-y divide-[#E5E2DC] rounded-2xl border border-[#E5E2DC] bg-white">
+            {notifications.map((notif) => (
+              <div
+                key={notif.id}
+                className={`flex flex-col gap-1 px-5 py-3.5 text-xs ${
+                  notif.is_read ? "bg-white" : "bg-[#FAF7F2]"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-medium text-[#111110]">{notif.title}</span>
+                  <span className="text-[11px] text-[#8E8A82]">
+                    {new Intl.DateTimeFormat("fr-MA", {
+                      day: "numeric",
+                      month: "short",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    }).format(new Date(notif.created_at))}
+                  </span>
+                </div>
+                <p className="leading-relaxed text-[#4F4C47]">{notif.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Mes annonces */}
       <section className="space-y-4">
         <div className="flex items-baseline justify-between">
@@ -594,151 +765,186 @@ export default function MonComptePage() {
               const menuOpen = openMenuId === item.id;
 
               return (
-                <div key={item.id} className="flex items-start gap-3.5 p-4">
-                  {isPubliclyViewable(item.state) ? (
-                    <Link
-                      href={isUuid(item.id) ? `/annonce?id=${encodeURIComponent(item.id)}` : `/annonces/${item.id}`}
-                      className="h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-[#F2F0EB]"
-                    >
-                      <img
-                        src={assetPath(item.image)}
-                        alt={item.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover"
-                      />
-                    </Link>
-                  ) : (
-                    <div className="h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-[#F2F0EB]">
-                      <img
-                        src={assetPath(item.image)}
-                        alt={item.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                  )}
-
-                  <div className="min-w-0 flex-1">
-                    {/* Ligne 1 : Marque + statut */}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#111110]">
-                        {item.brand}
-                      </p>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${meta.className}`}
+                <div key={item.id} className="space-y-3 p-4">
+                  <div className="flex items-start gap-3.5">
+                    {isPubliclyViewable(item.state) ? (
+                      <Link
+                        href={isUuid(item.id) ? `/annonce?id=${encodeURIComponent(item.id)}` : `/annonces/${item.id}`}
+                        className="h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-[#F2F0EB]"
                       >
-                        {meta.label}
-                      </span>
-                    </div>
+                        <img
+                          src={assetPath(item.image)}
+                          alt={item.title}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover"
+                        />
+                      </Link>
+                    ) : (
+                      <div className="h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-[#F2F0EB]">
+                        <img
+                          src={assetPath(item.image)}
+                          alt={item.title}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    )}
 
-                    {/* Ligne 2 : Titre + bouton "..." aligné sur cette ligne */}
-                    <div className="mt-0.5 flex items-center justify-between gap-2">
-                      <p className="min-w-0 truncate text-sm text-[#66635E]">
-                        {item.title}
-                      </p>
-
-                      <div className="relative shrink-0">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setOpenMenuId(menuOpen ? null : item.id);
-                          }}
-                          aria-label={`Actions pour ${item.title}`}
-                          aria-expanded={menuOpen}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#66635E] transition-colors hover:bg-[#F2F0EB] hover:text-[#111110]"
+                    <div className="min-w-0 flex-1">
+                      {/* Ligne 1 : Marque + statut */}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#111110]">
+                          {item.brand}
+                        </p>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${meta.className}`}
                         >
-                          <MoreHorizontal className="h-4 w-4" strokeWidth={1.7} />
-                        </button>
+                          {meta.label}
+                        </span>
+                      </div>
 
-                        {menuOpen && (
-                          <div
-                            onClick={(e) => e.stopPropagation()}
-                            role="menu"
-                            className="absolute right-0 top-9 z-30 w-52 overflow-hidden rounded-xl border border-[#E5E2DC] bg-white py-1.5 shadow-lg"
+                      {/* Ligne 2 : Titre + bouton "..." aligné sur cette ligne */}
+                      <div className="mt-0.5 flex items-center justify-between gap-2">
+                        <p className="min-w-0 truncate text-sm text-[#66635E]">
+                          {item.title}
+                        </p>
+
+                        <div className="relative shrink-0">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setOpenMenuId(menuOpen ? null : item.id);
+                            }}
+                            aria-label={`Actions pour ${item.title}`}
+                            aria-expanded={menuOpen}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#66635E] transition-colors hover:bg-[#F2F0EB] hover:text-[#111110]"
                           >
-                            {isPubliclyViewable(item.state) && (
-                              <Link
-                                href={isUuid(item.id) ? `/annonce?id=${encodeURIComponent(item.id)}` : `/annonces/${item.id}`}
-                                onClick={() => setOpenMenuId(null)}
-                                className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-[#111110] hover:bg-[#FAF9F6]"
-                              >
-                                <ExternalLink className="h-3.5 w-3.5 text-[#66635E]" />
-                                Voir l’annonce
-                              </Link>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setEditingItem(item);
-                                setOpenMenuId(null);
-                              }}
-                              className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-[#111110] hover:bg-[#FAF9F6]"
-                            >
-                              <Pencil className="h-3.5 w-3.5 text-[#66635E]" />
-                              Modifier l’annonce
-                            </button>
+                            <MoreHorizontal className="h-4 w-4" strokeWidth={1.7} />
+                          </button>
 
-                            <div className="my-1 border-t border-[#E5E2DC]" />
-                            {isModifiableStatus(item.state) ? (
-                              <>
-                                <p className="px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[#8E8A82]">
-                                  Statut
+                          {menuOpen && (
+                            <div
+                              onClick={(e) => e.stopPropagation()}
+                              role="menu"
+                              className="absolute right-0 top-9 z-30 w-52 overflow-hidden rounded-xl border border-[#E5E2DC] bg-white py-1.5 shadow-lg"
+                            >
+                              {isPubliclyViewable(item.state) && (
+                                <Link
+                                  href={isUuid(item.id) ? `/annonce?id=${encodeURIComponent(item.id)}` : `/annonces/${item.id}`}
+                                  onClick={() => setOpenMenuId(null)}
+                                  className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-[#111110] hover:bg-[#FAF9F6]"
+                                >
+                                  <ExternalLink className="h-3.5 w-3.5 text-[#66635E]" />
+                                  Voir l’annonce
+                                </Link>
+                              )}
+                              {item.state !== "archived" && (
+                                <button
+                                  type="button"
+                                  onClick={() => openEditModal(item)}
+                                  className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-[#111110] hover:bg-[#FAF9F6]"
+                                >
+                                  <Pencil className="h-3.5 w-3.5 text-[#66635E]" />
+                                  {item.state === "changes_requested"
+                                    ? "Corriger et renvoyer"
+                                    : "Modifier l’annonce"}
+                                </button>
+                              )}
+
+                              <div className="my-1 border-t border-[#E5E2DC]" />
+                              {isModifiableStatus(item.state) ? (
+                                <>
+                                  <p className="px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[#8E8A82]">
+                                    Statut
+                                  </p>
+                                  {(["active", "reserved", "sold"] as ListingState[]).map(
+                                    (st) => (
+                                      <button
+                                        key={st}
+                                        type="button"
+                                        onClick={() => void updateState(item.id, st)}
+                                        className={`flex w-full items-center justify-between px-3.5 py-1.5 text-left text-xs hover:bg-[#FAF9F6] ${
+                                          item.state === st
+                                            ? "font-medium text-[#111110]"
+                                            : "text-[#66635E]"
+                                        }`}
+                                      >
+                                        <span>{STATE_META[st].label}</span>
+                                        {item.state === st && (
+                                          <CheckCircle2 className="h-3.5 w-3.5 text-[#111110]" />
+                                        )}
+                                      </button>
+                                    )
+                                  )}
+                                </>
+                              ) : (
+                                <p className="px-3.5 py-1.5 text-[11px] text-[#8E8A82]">
+                                  {item.state === "pending_review"
+                                    ? "En attente de validation"
+                                    : item.state === "changes_requested"
+                                      ? "Correction demandée"
+                                      : item.state === "draft"
+                                        ? "Brouillon non publié"
+                                        : "Annonce refusée / archivée"}
                                 </p>
-                                {(["active", "reserved", "sold"] as ListingState[]).map(
-                                  (st) => (
-                                    <button
-                                      key={st}
-                                      type="button"
-                                      onClick={() => void updateState(item.id, st)}
-                                      className={`flex w-full items-center justify-between px-3.5 py-1.5 text-left text-xs hover:bg-[#FAF9F6] ${
-                                        item.state === st
-                                          ? "font-medium text-[#111110]"
-                                          : "text-[#66635E]"
-                                      }`}
-                                    >
-                                      <span>{STATE_META[st].label}</span>
-                                      {item.state === st && (
-                                        <CheckCircle2 className="h-3.5 w-3.5 text-[#111110]" />
-                                      )}
-                                    </button>
-                                  )
-                                )}
-                              </>
-                            ) : (
-                              <p className="px-3.5 py-1.5 text-[11px] text-[#8E8A82]">
-                                {item.state === "pending_review"
-                                  ? "En attente de validation"
-                                  : item.state === "draft"
-                                    ? "Brouillon non publié"
-                                    : "Annonce archivée"}
-                              </p>
-                            )}
+                              )}
 
-                            <div className="my-1 border-t border-[#E5E2DC]" />
-                            <button
-                              type="button"
-                              onClick={() => void removeItem(item.id)}
-                              className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-[#8B2635] hover:bg-[#FDF3F4]"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                              Supprimer
-                            </button>
-                          </div>
+                              <div className="my-1 border-t border-[#E5E2DC]" />
+                              <button
+                                type="button"
+                                onClick={() => void removeItem(item.id)}
+                                className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-[#8B2635] hover:bg-[#FDF3F4]"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                Supprimer
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Ligne 3 : Prix + taille + ville */}
+                      <p className="text-xs font-semibold tabular-nums text-[#111110]">
+                        {formatMad(item.price)}
+                        <span className="ml-2 font-normal text-[#8E8A82]">
+                          {item.size} · {item.city}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Bandeau retour modération (À corriger / Refusée) */}
+                  {(item.state === "changes_requested" || item.state === "archived") &&
+                    (item.moderationReason || item.moderationNote) && (
+                      <div
+                        className={`flex flex-col gap-2.5 rounded-xl border p-3.5 text-xs sm:flex-row sm:items-center sm:justify-between ${
+                          item.state === "changes_requested"
+                            ? "border-[#E8C9AE] bg-[#FDF8F2] text-[#7A4B1E]"
+                            : "border-[#E5E2DC] bg-[#FAF9F6] text-[#4F4C47]"
+                        }`}
+                      >
+                        <div className="space-y-0.5 leading-relaxed">
+                          <p className="font-medium">
+                            {item.state === "changes_requested"
+                              ? `À corriger : ${item.moderationReason || "Ajustements demandés"}`
+                              : `Non publiée : ${item.moderationReason || "Les éléments fournis ne permettent pas de confirmer la conformité de cette pièce."}`}
+                          </p>
+                          {item.moderationNote && <p>{item.moderationNote}</p>}
+                        </div>
+                        {item.state === "changes_requested" && (
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(item)}
+                            className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#111110] px-4 py-1.5 text-[11px] font-medium text-[#FAF9F6] hover:bg-[#2A2927]"
+                          >
+                            Corriger et renvoyer
+                          </button>
                         )}
                       </div>
-                    </div>
-
-                    {/* Ligne 3 : Prix + taille + ville */}
-                    <p className="text-xs font-semibold tabular-nums text-[#111110]">
-                      {formatMad(item.price)}
-                      <span className="ml-2 font-normal text-[#8E8A82]">
-                        {item.size} · {item.city}
-                      </span>
-                    </p>
-                  </div>
+                    )}
                 </div>
               );
             })}
@@ -753,18 +959,21 @@ export default function MonComptePage() {
           role="dialog"
           aria-modal="true"
           aria-label="Modifier l’annonce"
-          onClick={() => setEditingItem(null)}
+          onClick={() => !savingEdit && setEditingItem(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg rounded-2xl border border-[#E5E2DC] bg-white p-6 md:p-7"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E5E2DC] bg-white p-6 md:p-7"
           >
             <div className="flex items-center justify-between">
               <h2 className="font-serif text-2xl text-[#111110]">
-                Modifier l’annonce
+                {editingItem.state === "changes_requested"
+                  ? "Corriger et renvoyer"
+                  : "Modifier l’annonce"}
               </h2>
               <button
                 type="button"
+                disabled={savingEdit}
                 onClick={() => setEditingItem(null)}
                 aria-label="Fermer"
                 className="text-[#66635E] hover:text-[#111110]"
@@ -772,6 +981,20 @@ export default function MonComptePage() {
                 <X className="h-4 w-4" />
               </button>
             </div>
+
+            {editingItem.state === "changes_requested" &&
+              (editingItem.moderationReason || editingItem.moderationNote) && (
+                <div className="mt-4 rounded-xl border border-[#E8C9AE] bg-[#FDF8F2] p-3 text-xs leading-relaxed text-[#7A4B1E]">
+                  <p className="font-medium">
+                    Correction demandée : {editingItem.moderationReason || "—"}
+                  </p>
+                  {editingItem.moderationNote && (
+                    <p className="mt-0.5 text-[#7A4B1E]/90">
+                      {editingItem.moderationNote}
+                    </p>
+                  )}
+                </div>
+              )}
 
             <form
               onSubmit={saveEditedItem}
@@ -828,6 +1051,27 @@ export default function MonComptePage() {
                   className="field-input"
                 />
               </div>
+
+              {editingItem.state === "changes_requested" && (
+                <div className="sm:col-span-2">
+                  <label htmlFor="edit-description" className="field-label">
+                    Description
+                  </label>
+                  <textarea
+                    id="edit-description"
+                    rows={3}
+                    required
+                    value={editingItem.description || ""}
+                    onChange={(e) =>
+                      setEditingItem({
+                        ...editingItem,
+                        description: e.target.value,
+                      })
+                    }
+                    className="field-input resize-none"
+                  />
+                </div>
+              )}
 
               <div>
                 <label htmlFor="edit-size" className="field-label">
@@ -911,16 +1155,64 @@ export default function MonComptePage() {
                 </div>
               )}
 
+              {editingItem.state === "changes_requested" && isUuid(editingItem.id) && (
+                <div className="sm:col-span-2">
+                  <p className="field-label">Remplacer une photo (optionnel)</p>
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {(
+                      [
+                        { key: "front", label: "Face" },
+                        { key: "brand", label: "Marque" },
+                        { key: "composition", label: "Composition" },
+                      ] as const
+                    ).map((slot) => (
+                      <label
+                        key={slot.key}
+                        className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[#C9C4BA] bg-[#FAF9F6] px-2 py-3 text-center text-[11px] text-[#4F4C47] transition-colors hover:border-[#111110]"
+                      >
+                        <Camera className="h-4 w-4 text-[#66635E]" strokeWidth={1.6} />
+                        <span>{editPhotoFiles[slot.key] ? "Sélectionnée" : slot.label}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="sr-only"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0] ?? null;
+                            setEditPhotoFiles((prev) => ({
+                              ...prev,
+                              [slot.key]: file,
+                            }));
+                          }}
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {editError && (
+                <p className="text-xs text-[#8B2635] sm:col-span-2">{editError}</p>
+              )}
+
               <div className="flex justify-end gap-2 pt-2 sm:col-span-2">
                 <button
                   type="button"
+                  disabled={savingEdit}
                   onClick={() => setEditingItem(null)}
                   className="btn-secondary px-4 py-2 text-xs"
                 >
                   Annuler
                 </button>
-                <button type="submit" className="btn-primary px-5 py-2 text-xs">
-                  Enregistrer
+                <button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="btn-primary px-5 py-2 text-xs"
+                >
+                  {savingEdit
+                    ? "Envoi…"
+                    : editingItem.state === "changes_requested"
+                      ? "Renvoyer en vérification"
+                      : "Enregistrer"}
                 </button>
               </div>
             </form>
