@@ -27,6 +27,7 @@ export interface UserProfile {
   preferred_brands: string[];
   preferred_materials: string[];
   preferred_colors: string[];
+  is_admin: boolean;
 }
 
 export interface AuthPromptOptions {
@@ -91,17 +92,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase
       .from("profiles")
       .select(
-        "id, username, full_name, city, phone_number, age, transaction_mode, gender_preference, preferred_brands, preferred_materials, preferred_colors"
+        "id, username, full_name, city, phone_number, age, transaction_mode, gender_preference, preferred_brands, preferred_materials, preferred_colors, is_admin"
       )
       .eq("id", uid)
       .maybeSingle();
 
     if (!error && data) {
       setProfile({
-        ...(data as Omit<UserProfile, "preferred_brands" | "preferred_materials" | "preferred_colors">),
+        ...(data as Omit<UserProfile, "preferred_brands" | "preferred_materials" | "preferred_colors" | "is_admin">),
         preferred_brands: Array.isArray(data.preferred_brands) ? data.preferred_brands : [],
         preferred_materials: Array.isArray(data.preferred_materials) ? data.preferred_materials : [],
         preferred_colors: Array.isArray(data.preferred_colors) ? data.preferred_colors : [],
+        is_admin: Boolean(data.is_admin),
       });
     }
   }, []);

@@ -270,6 +270,11 @@ export default function MonComptePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {profile?.is_admin && (
+            <Link href="/admin" className="btn-secondary px-4 py-2 text-xs">
+              Administration
+            </Link>
+          )}
           <Link href="/favoris" className="btn-secondary px-4 py-2 text-xs">
             <Heart className="h-3.5 w-3.5" />
             Favoris ({favCount})

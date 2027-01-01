@@ -81,6 +81,7 @@ create table if not exists public.profiles (
   preferred_materials text[] not null default '{}',
   preferred_colors text[] not null default '{}',
   is_verified boolean not null default false,
+  is_admin boolean not null default false,
   created_at timestamptz not null default timezone('utc', now()),
   updated_at timestamptz not null default timezone('utc', now())
 );
