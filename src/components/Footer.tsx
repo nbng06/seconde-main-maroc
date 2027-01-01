@@ -72,7 +72,7 @@ export function Footer() {
 
       <div className="border-t border-[#E5E2DC]">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-5 py-5 text-xs text-[#66635E] sm:flex-row sm:items-center md:px-8">
-          <span>© 2026 Sahla</span>
+          <span>© 2027 Sahla</span>
           <span>Maroc</span>
         </div>
       </div>

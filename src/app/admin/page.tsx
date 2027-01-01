@@ -462,7 +462,7 @@ export default function AdminPage() {
                 key={req.id}
                 className="flex flex-col gap-3 p-5 sm:flex-row sm:items-start sm:justify-between"
               >
-                <div className="space-y-1">
+                <div className="min-w-0 flex-1 space-y-1">
                   <p className="text-xs font-medium text-[#111110]">
                     {req.full_name} · {req.city}{" "}
                     <span className="font-normal text-[#8E8A82]">
@@ -484,7 +484,7 @@ export default function AdminPage() {
                       e.target.value as AdminSourcingRequest["status"]
                     )
                   }
-                  className="field-input w-auto shrink-0 py-1.5 text-xs"
+                  className="w-full shrink-0 rounded-lg border border-[#C9C4BA] bg-white px-3 py-1.5 text-xs text-[#111110] outline-none transition-colors focus:border-[#111110] sm:w-[155px]"
                 >
                   <option value="new">Nouvelle</option>
                   <option value="in_progress">En recherche</option>
@@ -510,7 +510,7 @@ export default function AdminPage() {
                 key={rep.id}
                 className="flex flex-col gap-3 p-5 sm:flex-row sm:items-start sm:justify-between"
               >
-                <div className="space-y-1">
+                <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-medium text-[#111110]">
                       {rep.reason}
@@ -542,7 +542,7 @@ export default function AdminPage() {
                       e.target.value as AdminReport["status"]
                     )
                   }
-                  className="field-input w-auto shrink-0 py-1.5 text-xs"
+                  className="w-full shrink-0 rounded-lg border border-[#C9C4BA] bg-white px-3 py-1.5 text-xs text-[#111110] outline-none transition-colors focus:border-[#111110] sm:w-[155px]"
                 >
                   <option value="open">Ouvert</option>
                   <option value="reviewed">Examiné</option>

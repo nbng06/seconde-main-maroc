@@ -24,8 +24,10 @@ export default function SourcingPage() {
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-[#E5E2DC] bg-[#111110]">
         <img
-          src={assetPath("/images/sourcing-europe.jpg")}
+          src={assetPath("/images/sourcing-europe.webp")}
           alt="Sourcing sur demande depuis l'Europe"
+          decoding="async"
+          fetchPriority="high"
           className="h-80 w-full object-cover opacity-55 md:h-[420px]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#111110]/88 via-[#111110]/35 to-transparent" />

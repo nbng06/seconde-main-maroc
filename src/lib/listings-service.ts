@@ -227,3 +227,39 @@ export async function fetchListingsByIds(ids: string[]): Promise<ListingRecord[]
   if (base.error || !base.data) return [];
   return (base.data as unknown as RawSupabaseListing[]).map(mapRow);
 }
+
+/**
+ * Récupère une annonce uniquement si elle est publiée (`active` ou `reserved`),
+ * afin qu'une pièce en vérification, en brouillon, vendue ou archivée ne s'affiche
+ * jamais sur la fiche publique `/annonce?id=...`.
+ */
+export async function fetchPublicListingById(
+  id: string
+): Promise<ListingRecord | null> {
+  if (!id) return null;
+  const supabase = getSupabaseClient();
+  if (!supabase) return null;
+
+  const withDetails = await supabase
+    .from("listings")
+    .select(SELECT_WITH_DETAILS)
+    .eq("id", id)
+    .in("status", ["active", "reserved"])
+    .maybeSingle();
+
+  if (!withDetails.error) {
+    return withDetails.data
+      ? mapRow(withDetails.data as unknown as RawSupabaseListing)
+      : null;
+  }
+
+  const base = await supabase
+    .from("listings")
+    .select(SELECT_BASE)
+    .eq("id", id)
+    .in("status", ["active", "reserved"])
+    .maybeSingle();
+
+  if (base.error || !base.data) return null;
+  return mapRow(base.data as unknown as RawSupabaseListing);
+}

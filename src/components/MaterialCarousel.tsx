@@ -13,23 +13,23 @@ interface MaterialItem {
 }
 
 const MATERIALS: MaterialItem[] = [
-  { slug: "cachemire", name: "Cachemire", image: "/images/texture-cachemire.jpg" },
-  { slug: "coton", name: "Coton", image: "/images/texture-oxford.jpg" },
-  { slug: "cuir", name: "Cuir", image: "/images/texture-cuir.jpg" },
+  { slug: "cachemire", name: "Cachemire", image: "/images/texture-cachemire.webp" },
+  { slug: "coton", name: "Coton", image: "/images/texture-oxford.webp" },
+  { slug: "cuir", name: "Cuir", image: "/images/texture-cuir.webp" },
   {
     slug: "daim",
     name: "Daim",
-    image: "/images/texture-cuir.jpg",
+    image: "/images/texture-cuir.webp",
     className: "brightness-110 saturate-75",
   },
   {
     slug: "flanelle",
     name: "Flanelle",
-    image: "/images/texture-laine.jpg",
+    image: "/images/texture-laine.webp",
     className: "contrast-95 brightness-110",
   },
-  { slug: "laine", name: "Laine", image: "/images/texture-laine.jpg" },
-  { slug: "lin", name: "Lin", image: "/images/texture-lin.jpg" },
+  { slug: "laine", name: "Laine", image: "/images/texture-laine.webp" },
+  { slug: "lin", name: "Lin", image: "/images/texture-lin.webp" },
 ];
 
 export function MaterialCarousel() {
@@ -95,6 +95,8 @@ export function MaterialCarousel() {
               <img
                 src={assetPath(mat.image)}
                 alt={mat.name}
+                loading="lazy"
+                decoding="async"
                 className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${mat.className ?? ""}`}
               />
             </div>

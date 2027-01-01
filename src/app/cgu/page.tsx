@@ -8,7 +8,7 @@ export default function CguPage() {
       <h1 className="font-serif text-4xl text-[#111110]">
         Conditions générales d’utilisation
       </h1>
-      <p className="mt-2 text-xs text-[#66635E]">Dernière mise à jour : décembre 2026</p>
+      <p className="mt-2 text-xs text-[#66635E]">Dernière mise à jour : janvier 2027</p>
 
       <div className="mt-8 space-y-6 text-sm leading-relaxed text-[#4F4C47]">
         <section>

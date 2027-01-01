@@ -65,6 +65,8 @@ export function BrandGrid() {
                   <img
                     src={assetPath(brand.logo)}
                     alt={brand.name}
+                    loading="lazy"
+                    decoding="async"
                     className={`w-auto object-contain opacity-90 transition-opacity hover:opacity-100 ${brand.sizeClass}`}
                   />
                 </Link>

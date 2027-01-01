@@ -10,22 +10,22 @@ import { EDITORIAL_EASE, MaskedLine } from "@/components/MotionPrimitives";
 const OUTFITS = [
   {
     key: "sartorial",
-    image: "/images/hero-man.jpg",
+    image: "/images/hero-man.webp",
     alt: "Look sartorial — blazer croisé gris anthracite, pull écru et mocassins en daim",
   },
   {
     key: "casual",
-    image: "/images/hero-man-casual.jpg",
+    image: "/images/hero-man-casual.webp",
     alt: "Look casual — cardigan en coton beige, chemise Oxford blanche, jean brut et baskets",
   },
   {
     key: "british",
-    image: "/images/hero-man-british.jpg",
+    image: "/images/hero-man-british.webp",
     alt: "Look british — veste huilée olive, col roulé gris, chino camel et bottines Chelsea",
   },
   {
     key: "sport",
-    image: "/images/hero-man-sport.jpg",
+    image: "/images/hero-man-sport.webp",
     alt: "Look sport — veste technique noire, jogger anthracite et baskets running",
   },
 ];
@@ -71,6 +71,9 @@ export function HeroShowcase() {
               <img
                 src={assetPath(outfit.image)}
                 alt={outfit.alt}
+                loading={idx === 0 ? "eager" : "lazy"}
+                decoding="async"
+                fetchPriority={idx === 0 ? "high" : "low"}
                 className="h-full w-full object-cover object-[76%_top] md:w-auto md:max-w-none md:object-contain md:[mask-image:linear-gradient(to_right,transparent_0%,transparent_12%,black_42%,black_100%)] md:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,transparent_12%,black_42%,black_100%)]"
               />
             </motion.div>

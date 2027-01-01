@@ -32,6 +32,8 @@ export function ListingCard({ listing }: { listing: ListingRecord }) {
           <img
             src={assetPath(listing.photo_front_url)}
             alt={`${listing.brand_name} — ${listing.title}`}
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           />
         </Link>

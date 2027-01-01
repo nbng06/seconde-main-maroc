@@ -50,8 +50,10 @@ export default function HomePage() {
           <div className="grid overflow-hidden rounded-2xl border border-[#E5E2DC] bg-white lg:grid-cols-2">
             <div className="relative min-h-[260px] lg:min-h-[400px]">
               <img
-                src={assetPath("/images/sourcing-europe.jpg")}
+                src={assetPath("/images/sourcing-europe.webp")}
                 alt="Recherche de pièces rares depuis l'Europe"
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover"
               />
             </div>

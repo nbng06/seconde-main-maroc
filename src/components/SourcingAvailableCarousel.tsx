@@ -183,6 +183,8 @@ export function SourcingAvailableCarousel() {
               <img
                 src={assetPath(piece.image)}
                 alt={`${piece.brand} — ${piece.title}`}
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover transition-transform duration-500 ease-out hover:scale-105"
               />
             </div>

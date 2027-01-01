@@ -29,9 +29,16 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 import { assetPath } from "@/lib/paths";
 import type { ConditionCode } from "@/lib/types";
 
-type ListingState = "pending_review" | "active" | "reserved" | "sold";
+type ListingState =
+  | "draft"
+  | "pending_review"
+  | "active"
+  | "reserved"
+  | "sold"
+  | "archived";
 
 const STATE_META: Record<ListingState, { label: string; className: string }> = {
+  draft: { label: "Brouillon", className: "bg-[#F2F0EB] text-[#66635E]" },
   pending_review: {
     label: "En vérification",
     className: "bg-[#F5EEDB] text-[#7A5B1F]",
@@ -39,7 +46,16 @@ const STATE_META: Record<ListingState, { label: string; className: string }> = {
   active: { label: "Disponible", className: "bg-[#EFECE6] text-[#111110]" },
   reserved: { label: "Réservée", className: "bg-[#F5EEDB] text-[#7A5B1F]" },
   sold: { label: "Vendue", className: "bg-[#E9E7E2] text-[#66635E]" },
+  archived: { label: "Archivée", className: "bg-[#E9E7E2] text-[#66635E]" },
 };
+
+function isPubliclyViewable(state: ListingState): boolean {
+  return state === "active" || state === "reserved";
+}
+
+function isModifiableStatus(state: ListingState): boolean {
+  return state === "active" || state === "reserved" || state === "sold";
+}
 
 const TRANSACTION_OPTIONS = [
   { value: "hand_delivery", label: "Remise en main propre" },
@@ -127,12 +143,7 @@ export default function MonComptePage() {
             condition: l.condition,
             city: l.city,
             image: l.photo_front_url,
-            state:
-              l.status === "pending_review" ||
-              l.status === "reserved" ||
-              l.status === "sold"
-                ? l.status
-                : "active",
+            state: l.status ?? "pending_review",
           }))
         );
       } else {
@@ -250,7 +261,7 @@ export default function MonComptePage() {
         size_label: updated.size,
         condition: updated.condition,
         city: updated.city,
-        status: updated.state,
+        ...(isModifiableStatus(updated.state) ? { status: updated.state } : {}),
       }).catch(() => {});
     }
   }
@@ -427,8 +438,24 @@ export default function MonComptePage() {
                 <label htmlFor="pref-brands" className="field-label">
                   Marques suivies
                 </label>
+                <SearchableSelect
+                  id="pref-brands"
+                  value=""
+                  onChange={(slug) => {
+                    if (slug && !preferredBrands.includes(slug)) {
+                      setPreferredBrands((prev) => [...prev, slug]);
+                    }
+                  }}
+                  options={brands
+                    .filter((b) => !preferredBrands.includes(b.slug))
+                    .map((b) => ({ value: b.slug, label: b.name }))}
+                  placeholder="+ Ajouter une marque"
+                  searchPlaceholder="Rechercher une marque…"
+                  emptyLabel="Aucun résultat"
+                  resetOnSelect
+                />
                 {preferredBrands.length > 0 && (
-                  <div className="mb-2 flex flex-wrap gap-1.5">
+                  <div className="mt-2 flex flex-wrap gap-1.5">
                     {preferredBrands.map((slug) => {
                       const label = brands.find((b) => b.slug === slug)?.name ?? slug;
                       return (
@@ -447,30 +474,30 @@ export default function MonComptePage() {
                     })}
                   </div>
                 )}
-                <SearchableSelect
-                  id="pref-brands"
-                  value=""
-                  onChange={(slug) => {
-                    if (slug && !preferredBrands.includes(slug)) {
-                      setPreferredBrands((prev) => [...prev, slug]);
-                    }
-                  }}
-                  options={brands
-                    .filter((b) => !preferredBrands.includes(b.slug))
-                    .map((b) => ({ value: b.slug, label: b.name }))}
-                  placeholder="+ Ajouter une marque"
-                  searchPlaceholder="Rechercher une marque…"
-                  emptyLabel="Aucun résultat"
-                  resetOnSelect
-                />
               </div>
 
               <div>
                 <label htmlFor="pref-materials" className="field-label">
                   Matières préférées
                 </label>
+                <SearchableSelect
+                  id="pref-materials"
+                  value=""
+                  onChange={(slug) => {
+                    if (slug && !preferredMaterials.includes(slug)) {
+                      setPreferredMaterials((prev) => [...prev, slug]);
+                    }
+                  }}
+                  options={materials
+                    .filter((m) => !preferredMaterials.includes(m.slug))
+                    .map((m) => ({ value: m.slug, label: m.name, group: m.group }))}
+                  placeholder="+ Ajouter une matière"
+                  searchPlaceholder="Rechercher une matière…"
+                  emptyLabel="Aucun résultat"
+                  resetOnSelect
+                />
                 {preferredMaterials.length > 0 && (
-                  <div className="mb-2 flex flex-wrap gap-1.5">
+                  <div className="mt-2 flex flex-wrap gap-1.5">
                     {preferredMaterials.map((slug) => {
                       const label = materials.find((m) => m.slug === slug)?.name ?? slug;
                       return (
@@ -489,22 +516,6 @@ export default function MonComptePage() {
                     })}
                   </div>
                 )}
-                <SearchableSelect
-                  id="pref-materials"
-                  value=""
-                  onChange={(slug) => {
-                    if (slug && !preferredMaterials.includes(slug)) {
-                      setPreferredMaterials((prev) => [...prev, slug]);
-                    }
-                  }}
-                  options={materials
-                    .filter((m) => !preferredMaterials.includes(m.slug))
-                    .map((m) => ({ value: m.slug, label: m.name, group: m.group }))}
-                  placeholder="+ Ajouter une matière"
-                  searchPlaceholder="Rechercher une matière…"
-                  emptyLabel="Aucun résultat"
-                  resetOnSelect
-                />
               </div>
 
               <div className="sm:col-span-2">
@@ -584,16 +595,30 @@ export default function MonComptePage() {
 
               return (
                 <div key={item.id} className="flex items-start gap-3.5 p-4">
-                  <Link
-                    href={isUuid(item.id) ? `/annonce?id=${encodeURIComponent(item.id)}` : `/annonces/${item.id}`}
-                    className="h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-[#F2F0EB]"
-                  >
-                    <img
-                      src={assetPath(item.image)}
-                      alt={item.title}
-                      className="h-full w-full object-cover"
-                    />
-                  </Link>
+                  {isPubliclyViewable(item.state) ? (
+                    <Link
+                      href={isUuid(item.id) ? `/annonce?id=${encodeURIComponent(item.id)}` : `/annonces/${item.id}`}
+                      className="h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-[#F2F0EB]"
+                    >
+                      <img
+                        src={assetPath(item.image)}
+                        alt={item.title}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover"
+                      />
+                    </Link>
+                  ) : (
+                    <div className="h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-[#F2F0EB]">
+                      <img
+                        src={assetPath(item.image)}
+                        alt={item.title}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  )}
 
                   <div className="min-w-0 flex-1">
                     {/* Ligne 1 : Marque + statut */}
@@ -634,14 +659,16 @@ export default function MonComptePage() {
                             role="menu"
                             className="absolute right-0 top-9 z-30 w-52 overflow-hidden rounded-xl border border-[#E5E2DC] bg-white py-1.5 shadow-lg"
                           >
-                            <Link
-                              href={isUuid(item.id) ? `/annonce?id=${encodeURIComponent(item.id)}` : `/annonces/${item.id}`}
-                              onClick={() => setOpenMenuId(null)}
-                              className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-[#111110] hover:bg-[#FAF9F6]"
-                            >
-                              <ExternalLink className="h-3.5 w-3.5 text-[#66635E]" />
-                              Voir l’annonce
-                            </Link>
+                            {isPubliclyViewable(item.state) && (
+                              <Link
+                                href={isUuid(item.id) ? `/annonce?id=${encodeURIComponent(item.id)}` : `/annonces/${item.id}`}
+                                onClick={() => setOpenMenuId(null)}
+                                className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-[#111110] hover:bg-[#FAF9F6]"
+                              >
+                                <ExternalLink className="h-3.5 w-3.5 text-[#66635E]" />
+                                Voir l’annonce
+                              </Link>
+                            )}
                             <button
                               type="button"
                               onClick={() => {
@@ -655,27 +682,39 @@ export default function MonComptePage() {
                             </button>
 
                             <div className="my-1 border-t border-[#E5E2DC]" />
-                            <p className="px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[#8E8A82]">
-                              Statut
-                            </p>
-                            {(["active", "reserved", "sold"] as ListingState[]).map(
-                              (st) => (
-                                <button
-                                  key={st}
-                                  type="button"
-                                  onClick={() => void updateState(item.id, st)}
-                                  className={`flex w-full items-center justify-between px-3.5 py-1.5 text-left text-xs hover:bg-[#FAF9F6] ${
-                                    item.state === st
-                                      ? "font-medium text-[#111110]"
-                                      : "text-[#66635E]"
-                                  }`}
-                                >
-                                  <span>{STATE_META[st].label}</span>
-                                  {item.state === st && (
-                                    <CheckCircle2 className="h-3.5 w-3.5 text-[#111110]" />
-                                  )}
-                                </button>
-                              )
+                            {isModifiableStatus(item.state) ? (
+                              <>
+                                <p className="px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[#8E8A82]">
+                                  Statut
+                                </p>
+                                {(["active", "reserved", "sold"] as ListingState[]).map(
+                                  (st) => (
+                                    <button
+                                      key={st}
+                                      type="button"
+                                      onClick={() => void updateState(item.id, st)}
+                                      className={`flex w-full items-center justify-between px-3.5 py-1.5 text-left text-xs hover:bg-[#FAF9F6] ${
+                                        item.state === st
+                                          ? "font-medium text-[#111110]"
+                                          : "text-[#66635E]"
+                                      }`}
+                                    >
+                                      <span>{STATE_META[st].label}</span>
+                                      {item.state === st && (
+                                        <CheckCircle2 className="h-3.5 w-3.5 text-[#111110]" />
+                                      )}
+                                    </button>
+                                  )
+                                )}
+                              </>
+                            ) : (
+                              <p className="px-3.5 py-1.5 text-[11px] text-[#8E8A82]">
+                                {item.state === "pending_review"
+                                  ? "En attente de validation"
+                                  : item.state === "draft"
+                                    ? "Brouillon non publié"
+                                    : "Annonce archivée"}
+                              </p>
                             )}
 
                             <div className="my-1 border-t border-[#E5E2DC]" />
@@ -849,26 +888,28 @@ export default function MonComptePage() {
                 </select>
               </div>
 
-              <div>
-                <label htmlFor="edit-state" className="field-label">
-                  Statut
-                </label>
-                <select
-                  id="edit-state"
-                  value={editingItem.state}
-                  onChange={(e) =>
-                    setEditingItem({
-                      ...editingItem,
-                      state: e.target.value as ListingState,
-                    })
-                  }
-                  className="field-input"
-                >
-                  <option value="active">Disponible</option>
-                  <option value="reserved">Réservée</option>
-                  <option value="sold">Vendue</option>
-                </select>
-              </div>
+              {isModifiableStatus(editingItem.state) && (
+                <div>
+                  <label htmlFor="edit-state" className="field-label">
+                    Statut
+                  </label>
+                  <select
+                    id="edit-state"
+                    value={editingItem.state}
+                    onChange={(e) =>
+                      setEditingItem({
+                        ...editingItem,
+                        state: e.target.value as ListingState,
+                      })
+                    }
+                    className="field-input"
+                  >
+                    <option value="active">Disponible</option>
+                    <option value="reserved">Réservée</option>
+                    <option value="sold">Vendue</option>
+                  </select>
+                </div>
+              )}
 
               <div className="flex justify-end gap-2 pt-2 sm:col-span-2">
                 <button

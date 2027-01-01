@@ -61,9 +61,9 @@ from (values
     'Manteau d''une douceur remarquable en cachemire double-face, boutons en corne véritable. Porté une saison, nettoyé au pressing spécialisé. [DEMO_SEED]',
     'very_good', '50', 'Épaules 46 cm · Poitrine 55 cm · Longueur 102 cm', 'Camel', 100,
     4800.00, 'Casablanca',
-    '/images/hero-editorial.jpg',
-    '/images/texture-cachemire.jpg?slot=brand&id=101',
-    '/images/texture-cachemire.jpg?slot=comp&id=101'
+    '/images/hero-editorial.webp',
+    '/images/texture-cachemire.webp?slot=brand&id=101',
+    '/images/texture-cachemire.webp?slot=comp&id=101'
   ),
   (
     '00000000-de00-4000-8000-000000000102',
@@ -73,9 +73,9 @@ from (values
     'Blazer non-structuré confectionné en Italie en laine vierge Vitale Barberis Canonico. Doublure demi-dos respirante idéale pour Casablanca. [DEMO_SEED]',
     'very_good', '48', 'Épaules 44,5 cm · Poitrine 52 cm · Longueur 74 cm', 'Gris anthracite', 100,
     1850.00, 'Casablanca',
-    '/images/sourcing-europe.jpg',
-    '/images/texture-laine.jpg?slot=brand&id=102',
-    '/images/texture-laine.jpg?slot=comp&id=102'
+    '/images/sourcing-europe.webp',
+    '/images/texture-laine.webp?slot=brand&id=102',
+    '/images/texture-laine.webp?slot=comp&id=102'
   ),
   (
     '00000000-de00-4000-8000-000000000103',
@@ -85,9 +85,9 @@ from (values
     'Coupe classique coupe droite, coton Oxford épais à tissage serré, boutons en nacre. Parfaite tenue du col sans cravate. [DEMO_SEED]',
     'new_without_tags', 'M', 'Épaules 45 cm · Poitrine 54 cm · Manche 64 cm', 'Bleu ciel', 100,
     620.00, 'Rabat',
-    '/images/texture-oxford.jpg',
-    '/images/texture-oxford.jpg?slot=brand&id=103',
-    '/images/texture-oxford.jpg?slot=comp&id=103'
+    '/images/texture-oxford.webp',
+    '/images/texture-oxford.webp?slot=brand&id=103',
+    '/images/texture-oxford.webp?slot=comp&id=103'
   ),
   (
     '00000000-de00-4000-8000-000000000104',
@@ -97,9 +97,9 @@ from (values
     'Maille iconique ultra-douce coloris avoine naturel. Aucun boulochage, conservé à plat dans sa housse en coton. [DEMO_SEED]',
     'very_good', 'S / 36 / 8', 'Poitrine 46 cm · Longueur 59 cm · Manche 60 cm', 'Avoine / Écru', 100,
     1450.00, 'Rabat',
-    '/images/texture-cachemire.jpg',
-    '/images/texture-cachemire.jpg?slot=brand&id=104',
-    '/images/texture-cachemire.jpg?slot=comp&id=104'
+    '/images/texture-cachemire.webp',
+    '/images/texture-cachemire.webp?slot=brand&id=104',
+    '/images/texture-cachemire.webp?slot=comp&id=104'
   ),
   (
     '00000000-de00-4000-8000-000000000105',
@@ -109,9 +109,9 @@ from (values
     'Pièce estivale par excellence en lin belge au beau tombé, boutons en bois mat. Idéale pour le climat marocain. [DEMO_SEED]',
     'new_with_tags', 'M / 38 / 10', 'Épaules 40 cm · Poitrine 50 cm · Longueur 65 cm', 'Sable', 100,
     780.00, 'Casablanca',
-    '/images/texture-lin.jpg',
-    '/images/texture-lin.jpg?slot=brand&id=105',
-    '/images/texture-lin.jpg?slot=comp&id=105'
+    '/images/texture-lin.webp',
+    '/images/texture-lin.webp?slot=brand&id=105',
+    '/images/texture-lin.webp?slot=comp&id=105'
   ),
   (
     '00000000-de00-4000-8000-000000000106',
@@ -121,9 +121,9 @@ from (values
     'Tombé impeccable en laine froide respirante, patte de serrage latérale et revers 4 cm. État irréprochable. [DEMO_SEED]',
     'very_good', 'W32 / FR 42', 'Taille 41 cm · Longueur totale 101 cm · Bas 19 cm', 'Gris moyen', 95,
     1290.00, 'Casablanca',
-    '/images/texture-laine.jpg',
-    '/images/texture-laine.jpg?slot=brand&id=106',
-    '/images/texture-laine.jpg?slot=comp&id=106'
+    '/images/texture-laine.webp',
+    '/images/texture-laine.webp?slot=brand&id=106',
+    '/images/texture-laine.webp?slot=comp&id=106'
   )
 ) as v(id, seller_id, cat_slug, brand_slug, m1_slug, m2_slug, title, description, condition, size_label, measurements, color, comp_pct, price_mad, city, photo_front, photo_brand, photo_comp)
 join public.categories c on c.slug = v.cat_slug

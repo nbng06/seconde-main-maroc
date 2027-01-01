@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, MessageCircle, User } from "lucide-react";
 import { CONDITION_MAP, formatMad } from "@/lib/taxonomy";
 import { buildListingWhatsAppUrl } from "@/lib/whatsapp";
-import { fetchListingsByIds } from "@/lib/listings-service";
+import { fetchPublicListingById } from "@/lib/listings-service";
 import { ListingGallery } from "@/components/ListingGallery";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { ReportListingButton } from "@/components/ReportListingButton";
@@ -50,9 +50,9 @@ function LiveListingContent() {
     }
     let mounted = true;
     setLoading(true);
-    fetchListingsByIds([id])
-      .then((rows) => {
-        if (mounted) setListing(rows[0] ?? null);
+    fetchPublicListingById(id)
+      .then((row) => {
+        if (mounted) setListing(row);
       })
       .finally(() => {
         if (mounted) setLoading(false);
