@@ -263,7 +263,7 @@ export function CatalogBrowser() {
       {/* En-tête */}
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-serif text-4xl text-[#111110] md:text-5xl">
+          <h1 className="break-words font-serif text-[clamp(2rem,8vw,3rem)] leading-[1.08] text-[#111110]">
             Catalogue
           </h1>
           <p className="mt-1 text-sm text-[#66635E]">
@@ -286,8 +286,8 @@ export function CatalogBrowser() {
 
       {/* Ligne unique alignée : Catégories + Recherche + Tri + Filtres */}
       <div className="mt-6 flex flex-col gap-3 border-y border-[#E5E2DC] py-3.5 lg:flex-row lg:items-center lg:justify-between">
-        {/* Rayons alignés */}
-        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
+        {/* Rayons alignés (retour à la ligne propre sur très petits écrans) */}
+        <div className="flex flex-wrap items-center gap-2">
           {[
             { value: "", label: "Tout" },
             { value: "femme", label: "Femme" },
@@ -314,14 +314,15 @@ export function CatalogBrowser() {
 
         {/* Recherche + Tri + Filtres */}
         <div className="flex flex-wrap items-center gap-2.5 lg:flex-nowrap">
-          <div className="flex flex-1 items-center gap-2 rounded-full border border-[#E5E2DC] bg-white px-3.5 py-2 focus-within:border-[#111110] lg:w-60 lg:flex-none">
+          <div className="flex min-h-[42px] w-full items-center gap-2 rounded-full border border-[#E5E2DC] bg-white px-3.5 focus-within:border-[#111110] sm:w-auto sm:flex-1 lg:w-60 lg:flex-none">
             <Search className="h-3.5 w-3.5 shrink-0 text-[#66635E]" />
             <input
               type="search"
+              aria-label="Rechercher une marque ou un modèle"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Marque, modèle…"
-              className="w-full bg-transparent text-xs text-[#111110] placeholder:text-[#66635E] focus:outline-none"
+              className="min-h-[40px] w-full bg-transparent py-2 text-xs text-[#111110] placeholder:text-[#66635E] focus:outline-none"
             />
           </div>
 

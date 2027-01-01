@@ -28,20 +28,20 @@ export default function SourcingPage() {
           alt="Sourcing sur demande depuis l'Europe"
           decoding="async"
           fetchPriority="high"
-          className="h-80 w-full object-cover opacity-55 md:h-[420px]"
+          className="h-[340px] w-full object-cover opacity-55 md:h-[420px]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#111110]/88 via-[#111110]/35 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 mx-auto max-w-5xl px-5 pb-10 md:px-8">
+        <div className="absolute inset-x-0 bottom-0 mx-auto max-w-5xl px-5 pb-8 md:px-8 md:pb-10">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#FAF9F6]/80">
             Sur demande
           </p>
-          <h1 className="mt-2 max-w-2xl font-serif text-4xl text-[#FAF9F6] md:text-6xl">
+          <h1 className="mt-2 max-w-2xl break-words font-serif text-[1.75rem] leading-[1.1] text-[#FAF9F6] sm:text-4xl md:text-6xl">
             Des pièces d’Europe, trouvées pour vous
           </h1>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <a
               href="#demande-sourcing"
-              className="inline-flex items-center justify-center rounded-full bg-[#FAF9F6] px-5 py-2.5 text-xs font-medium text-[#111110] transition-opacity hover:opacity-90"
+              className="inline-flex max-w-full items-center justify-center rounded-full bg-[#FAF9F6] px-5 py-2.5 text-center text-xs font-medium text-[#111110] transition-opacity hover:opacity-90"
             >
               Confier une recherche
             </a>
@@ -49,9 +49,9 @@ export default function SourcingPage() {
               href={DIRECT_WA_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-[#FAF9F6]/45 px-5 py-2.5 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-[#FAF9F6]/12"
+              className="inline-flex max-w-full items-center justify-center gap-2 rounded-full border border-[#FAF9F6]/45 px-5 py-2.5 text-center text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-[#FAF9F6]/12"
             >
-              <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <MessageCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
               Écrire sur WhatsApp
             </a>
           </div>
@@ -104,7 +104,7 @@ export default function SourcingPage() {
         <Reveal>
           <div id="demande-sourcing" className="max-w-4xl scroll-mt-24">
             <h2 className="mb-4 font-serif text-3xl text-[#111110]">
-              Prêt à nous confier une envie ?
+              Prêt à nous confier une envie&nbsp;?
             </h2>
             <SourcingForm />
           </div>

@@ -50,7 +50,7 @@ export function ReportListingButton({ listingId }: { listingId: string }) {
           setOpen(true);
           setSent(false);
         }}
-        className="mt-4 inline-flex items-center gap-1.5 text-xs text-[#66635E] transition-colors hover:text-[#111110]"
+        className="mt-4 inline-flex min-h-[40px] items-center gap-1.5 py-2 text-xs text-[#66635E] transition-colors hover:text-[#111110]"
       >
         <Flag className="h-3.5 w-3.5" strokeWidth={1.6} />
         Signaler cette annonce

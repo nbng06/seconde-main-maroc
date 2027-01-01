@@ -724,7 +724,7 @@ export default function MonComptePage() {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium text-[#111110]">{notif.title}</span>
-                  <span className="text-[11px] text-[#8E8A82]">
+                  <span className="text-[11px] text-[#66635E]">
                     {new Intl.DateTimeFormat("fr-MA", {
                       day: "numeric",
                       month: "short",
@@ -795,7 +795,7 @@ export default function MonComptePage() {
                     <div className="min-w-0 flex-1">
                       {/* Ligne 1 : Marque + statut */}
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#111110]">
+                        <p className="min-w-0 break-words text-xs font-semibold uppercase tracking-[0.06em] text-[#111110]">
                           {item.brand}
                         </p>
                         <span
@@ -857,7 +857,7 @@ export default function MonComptePage() {
                               <div className="my-1 border-t border-[#E5E2DC]" />
                               {isModifiableStatus(item.state) ? (
                                 <>
-                                  <p className="px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[#8E8A82]">
+                                  <p className="px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[#66635E]">
                                     Statut
                                   </p>
                                   {(["active", "reserved", "sold"] as ListingState[]).map(
@@ -881,7 +881,7 @@ export default function MonComptePage() {
                                   )}
                                 </>
                               ) : (
-                                <p className="px-3.5 py-1.5 text-[11px] text-[#8E8A82]">
+                                <p className="px-3.5 py-1.5 text-[11px] text-[#66635E]">
                                   {item.state === "pending_review"
                                     ? "En attente de validation"
                                     : item.state === "changes_requested"
@@ -907,9 +907,9 @@ export default function MonComptePage() {
                       </div>
 
                       {/* Ligne 3 : Prix + taille + ville */}
-                      <p className="text-xs font-semibold tabular-nums text-[#111110]">
-                        {formatMad(item.price)}
-                        <span className="ml-2 font-normal text-[#8E8A82]">
+                      <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs font-semibold tabular-nums text-[#111110]">
+                        <span>{formatMad(item.price)}</span>
+                        <span className="break-words font-normal text-[#66635E]">
                           {item.size} · {item.city}
                         </span>
                       </p>

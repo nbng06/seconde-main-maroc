@@ -125,7 +125,7 @@ function LiveListingContent() {
       </Link>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-14">
-        <div className="lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6">
           <ListingGallery
             brandName={listing.brand_name}
             title={listing.title}
@@ -133,15 +133,15 @@ function LiveListingContent() {
           />
         </div>
 
-        <div className="flex flex-col lg:col-span-6">
+        <div className="flex min-w-0 flex-col lg:col-span-6">
           <Link
             href={`/catalogue?brand=${listing.brand_slug}`}
-            className="w-fit text-xs font-medium uppercase tracking-[0.16em] text-[#7A5C3E] underline-offset-4 hover:underline"
+            className="w-fit max-w-full break-words text-xs font-medium uppercase tracking-[0.16em] text-[#7A5C3E] underline-offset-4 hover:underline"
           >
             {listing.brand_name}
           </Link>
 
-          <h1 className="mt-2 font-serif text-3xl leading-tight text-[#111110] md:text-5xl">
+          <h1 className="mt-2 break-words font-serif text-3xl leading-tight text-[#111110] md:text-5xl">
             {listing.title}
           </h1>
 
@@ -229,26 +229,26 @@ function LiveListingContent() {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-primary flex-1 py-3.5"
+              className="btn-primary min-h-[44px] max-w-full flex-1 px-5 py-3.5 text-center"
             >
-              <MessageCircle className="h-4 w-4" strokeWidth={1.6} />
-              Contacter le vendeur sur WhatsApp
+              <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.6} />
+              <span>Contacter le vendeur sur WhatsApp</span>
             </a>
             <FavoriteButton listingId={listing.id} />
           </div>
 
           <ReportListingButton listingId={listing.id} />
 
-          <div className="mt-6 flex items-center justify-between rounded-2xl border border-[#E5E2DC] bg-white p-4">
-            <div className="flex items-center gap-3.5">
+          <div className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-[#E5E2DC] bg-white p-4">
+            <div className="flex min-w-0 items-center gap-3.5">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F2F0EB] text-[#111110]">
                 <User className="h-5 w-5" strokeWidth={1.5} />
               </div>
-              <div>
-                <p className="text-sm font-semibold text-[#111110]">
+              <div className="min-w-0">
+                <p className="break-words text-sm font-semibold text-[#111110]">
                   {listing.seller_name}
                 </p>
-                <p className="text-xs text-[#66635E]">
+                <p className="break-words text-xs text-[#66635E]">
                   {listing.seller_age > 0 ? `${listing.seller_age} ans · ` : ""}
                   {listing.seller_city} · {listing.seller_transaction_modes}
                 </p>
