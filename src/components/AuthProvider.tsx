@@ -40,9 +40,11 @@ interface AuthContextValue {
   user: User | null;
   profile: UserProfile | null;
   firstName: string;
+  unreadNotifications: number;
   loading: boolean;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
+  refreshNotifications: () => Promise<void>;
   openAuthPrompt: (options?: AuthPromptOptions) => void;
   closeAuthPrompt: () => void;
 }
@@ -51,6 +53,9 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 function deriveFirstName(profile: UserProfile | null, user: User | null): string {
   const rawName =
+    (typeof user?.user_metadata?.first_name === "string"
+      ? user.user_metadata.first_name.trim()
+      : "") ||
     profile?.full_name?.trim() ||
     (typeof user?.user_metadata?.full_name === "string"
       ? user.user_metadata.full_name.trim()
@@ -83,8 +88,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [loading, setLoading] = useState(true);
   const [prompt, setPrompt] = useState<AuthPromptOptions | null>(null);
+
+  const loadUnreadCount = useCallback(async (uid: string) => {
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
+    const { count, error } = await supabase
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", uid)
+      .eq("is_read", false);
+    if (!error && typeof count === "number") {
+      setUnreadNotifications(count);
+    }
+  }, []);
 
   const loadProfile = useCallback(async (uid: string) => {
     const supabase = getSupabaseClient();
@@ -122,9 +141,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const currentUser = data.session?.user ?? null;
       setUser(currentUser);
       if (currentUser) {
-        await loadProfile(currentUser.id);
+        await Promise.all([
+          loadProfile(currentUser.id),
+          loadUnreadCount(currentUser.id),
+        ]);
       } else {
         setProfile(null);
+        setUnreadNotifications(0);
       }
       if (mounted) setLoading(false);
     });
@@ -137,9 +160,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(nextUser);
       if (nextUser) {
         setPrompt(null);
-        await loadProfile(nextUser.id);
+        await Promise.all([
+          loadProfile(nextUser.id),
+          loadUnreadCount(nextUser.id),
+        ]);
       } else {
         setProfile(null);
+        setUnreadNotifications(0);
       }
       setLoading(false);
     });
@@ -147,17 +174,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const onProfileUpdated = () => {
       supabase.auth.getSession().then(({ data }) => {
         const uid = data.session?.user?.id;
-        if (uid && mounted) loadProfile(uid);
+        if (uid && mounted) {
+          void loadProfile(uid);
+          void loadUnreadCount(uid);
+        }
       });
     };
+
+    const onNotificationsUpdated = () => {
+      supabase.auth.getSession().then(({ data }) => {
+        const uid = data.session?.user?.id;
+        if (uid && mounted) void loadUnreadCount(uid);
+      });
+    };
+
     window.addEventListener("sahla:profile-updated", onProfileUpdated);
+    window.addEventListener("sahla:notifications-updated", onNotificationsUpdated);
+    window.addEventListener("focus", onNotificationsUpdated);
 
     return () => {
       mounted = false;
       subscription.unsubscribe();
       window.removeEventListener("sahla:profile-updated", onProfileUpdated);
+      window.removeEventListener("sahla:notifications-updated", onNotificationsUpdated);
+      window.removeEventListener("focus", onNotificationsUpdated);
     };
-  }, [loadProfile]);
+  }, [loadProfile, loadUnreadCount]);
+
+  useEffect(() => {
+    if (user?.id) {
+      void loadUnreadCount(user.id);
+    }
+  }, [pathname, user?.id, loadUnreadCount]);
 
   useEffect(() => {
     if (!prompt) return;
@@ -180,6 +228,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     setUser(null);
     setProfile(null);
+    setUnreadNotifications(0);
   }, []);
 
   const refreshProfile = useCallback(async () => {
@@ -190,6 +239,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
   }, [user, loadProfile]);
+
+  const refreshNotifications = useCallback(async () => {
+    if (user) {
+      await loadUnreadCount(user.id);
+    }
+  }, [user, loadUnreadCount]);
 
   const openAuthPrompt = useCallback(
     (options?: AuthPromptOptions) => {
@@ -213,13 +268,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       profile,
       firstName,
+      unreadNotifications,
       loading,
       signOut,
       refreshProfile,
+      refreshNotifications,
       openAuthPrompt,
       closeAuthPrompt,
     }),
-    [user, profile, firstName, loading, signOut, refreshProfile, openAuthPrompt, closeAuthPrompt]
+    [
+      user,
+      profile,
+      firstName,
+      unreadNotifications,
+      loading,
+      signOut,
+      refreshProfile,
+      refreshNotifications,
+      openAuthPrompt,
+      closeAuthPrompt,
+    ]
   );
 
   const nextParam = encodeURIComponent(safeNextPath(prompt?.next, pathname || "/"));

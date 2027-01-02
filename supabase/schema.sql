@@ -416,8 +416,11 @@ create index if not exists idx_listing_reports_status on public.listing_reports 
 alter table public.listing_reports enable row level security;
 
 drop policy if exists "listing_reports_public_insert" on public.listing_reports;
-create policy "listing_reports_public_insert"
-  on public.listing_reports for insert with check (true);
+drop policy if exists "listing_reports_auth_insert" on public.listing_reports;
+create policy "listing_reports_auth_insert"
+  on public.listing_reports for insert
+  to authenticated
+  with check (auth.uid() = reporter_id);
 
 -- ----------------------------------------------------------------------------
 -- Table : city_waitlist (liste d'attente hors villes ouvertes)
@@ -526,7 +529,7 @@ grant select, insert, delete on public.favorites to authenticated;
 
 -- Formulaires publics (dépôt anonyme ou connecté, lecture privée sauf propres demandes de sourcing)
 grant insert on public.city_waitlist to anon, authenticated;
-grant insert on public.listing_reports to anon, authenticated;
+grant insert on public.listing_reports to authenticated;
 grant insert on public.sourcing_requests to anon, authenticated;
 grant select on public.sourcing_requests to authenticated;
 

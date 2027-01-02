@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { usePathname } from "next/navigation";
 import { Flag, X, CheckCircle2 } from "lucide-react";
-
+import { useAuth } from "@/lib/use-auth";
 import { getSupabaseClient } from "@/lib/supabase/client";
 
 const REASONS = [
@@ -14,29 +15,76 @@ const REASONS = [
 ];
 
 export function ReportListingButton({ listingId }: { listingId: string }) {
+  const pathname = usePathname();
+  const { user, openAuthPrompt } = useAuth();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState(REASONS[0]);
   const [details, setDetails] = useState("");
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  function handleOpen() {
+    if (!user) {
+      openAuthPrompt({
+        title: "Connectez-vous pour signaler",
+        description:
+          "Pour garantir des signalements fiables et éviter les abus, cette action est réservée aux comptes connectés.",
+        next: pathname || "/",
+      });
+      return;
+    }
+    setSent(false);
+    setError(null);
+    setOpen(true);
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (!user) {
+      setOpen(false);
+      openAuthPrompt({
+        title: "Connectez-vous pour signaler",
+        description:
+          "Pour garantir des signalements fiables et éviter les abus, cette action est réservée aux comptes connectés.",
+        next: pathname || "/",
+      });
+      return;
+    }
     setSubmitting(true);
+    setError(null);
     try {
       const supabase = getSupabaseClient();
       if (supabase) {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-        await supabase.from("listing_reports").insert({
+        const { error: err } = await supabase.from("listing_reports").insert({
           listing_ref: listingId,
-          reporter_id: user?.id ?? null,
+          reporter_id: user.id,
           reason,
           details: details.trim() || null,
         });
+        if (err) throw err;
       }
       setSent(true);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Impossible d’envoyer le signalement."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -46,10 +94,7 @@ export function ReportListingButton({ listingId }: { listingId: string }) {
     <>
       <button
         type="button"
-        onClick={() => {
-          setOpen(true);
-          setSent(false);
-        }}
+        onClick={handleOpen}
         className="mt-4 inline-flex min-h-[40px] items-center gap-1.5 py-2 text-xs text-[#66635E] transition-colors hover:text-[#111110]"
       >
         <Flag className="h-3.5 w-3.5" strokeWidth={1.6} />
@@ -62,8 +107,13 @@ export function ReportListingButton({ listingId }: { listingId: string }) {
           role="dialog"
           aria-modal="true"
           aria-label="Signaler cette annonce"
+          onClick={() => setOpen(false)}
         >
-          <div className="w-full max-w-md rounded-2xl border border-[#E5E2DC] bg-white p-6">
+          <div
+            data-lenis-prevent
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[90vh] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-[#E5E2DC] bg-white p-6"
+          >
             <div className="flex items-center justify-between">
               <h2 className="font-serif text-2xl text-[#111110]">
                 Signaler l’annonce
@@ -103,6 +153,7 @@ export function ReportListingButton({ listingId }: { listingId: string }) {
                   </label>
                   <select
                     id="report-reason"
+                    required
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                     className="field-input"
@@ -128,6 +179,8 @@ export function ReportListingButton({ listingId }: { listingId: string }) {
                     className="field-input"
                   />
                 </div>
+
+                {error && <p className="text-xs text-[#8B2635]">{error}</p>}
 
                 <div className="flex justify-end gap-2 pt-2">
                   <button

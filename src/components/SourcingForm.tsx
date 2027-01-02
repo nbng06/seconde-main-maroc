@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { MessageCircle, CheckCircle2 } from "lucide-react";
 import { ALL_CITIES_MOROCCO } from "@/lib/taxonomy";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import { useAuth } from "@/lib/use-auth";
 
 const DEFAULT_WHATSAPP =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/[^0-9]/g, "") ||
@@ -29,6 +30,7 @@ const QUICK_TEMPLATES = [
 ];
 
 export function SourcingForm() {
+  const { user, profile, firstName } = useAuth();
   const [name, setName] = useState("");
   const [city, setCity] = useState("Casablanca");
   const [request, setRequest] = useState("");
@@ -36,6 +38,15 @@ export function SourcingForm() {
   const [budget, setBudget] = useState("");
   const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (user && firstName && !name) {
+      setName(firstName);
+    }
+    if (profile?.city) {
+      setCity(profile.city);
+    }
+  }, [user, firstName, profile?.city]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -46,8 +57,9 @@ export function SourcingForm() {
       if (supabase) {
         const numericBudget = Number(budget.replace(/[^0-9]/g, "")) || 500;
         await supabase.from("sourcing_requests").insert({
+          requester_id: user?.id ?? null,
           full_name: name.trim(),
-          whatsapp_number: "via_whatsapp",
+          whatsapp_number: profile?.phone_number || "via_whatsapp",
           city,
           department: "homme",
           brand_name: "Demande libre",

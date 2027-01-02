@@ -34,6 +34,7 @@ function ConnexionContent() {
 
   const { user, firstName, signOut } = useAuth();
   const [mode, setMode] = useState<"login" | "signup">(initialMode);
+  const [firstNameInput, setFirstNameInput] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -60,6 +61,12 @@ function ConnexionContent() {
     e.preventDefault();
     setMessage(null);
     setError(null);
+
+    const trimmedFirstName = firstNameInput.trim();
+    if (mode === "signup" && trimmedFirstName.length < 2) {
+      setError("Veuillez renseigner votre prénom.");
+      return;
+    }
 
     if (mode === "signup" && !genderPreference) {
       setError("Veuillez sélectionner votre préférence (Femme ou Homme).");
@@ -96,6 +103,8 @@ function ConnexionContent() {
           options: {
             emailRedirectTo: getEmailRedirectUrl(nextPath),
             data: {
+              first_name: trimmedFirstName,
+              full_name: trimmedFirstName,
               gender_preference: genderPreference,
             },
           },
@@ -209,28 +218,47 @@ function ConnexionContent() {
           </div>
 
           {mode === "signup" && (
-            <div>
-              <p className="field-label">
-                Vous cherchez plutôt <span className="text-[#8B2635]">*</span>
-              </p>
-              <div className="grid grid-cols-2 gap-2.5">
-                {(["femme", "homme"] as const).map((g) => (
-                  <button
-                    key={g}
-                    type="button"
-                    aria-pressed={genderPreference === g}
-                    onClick={() => setGenderPreference(g)}
-                    className={`rounded-xl border py-2.5 text-xs font-medium capitalize transition-colors ${
-                      genderPreference === g
-                        ? "border-[#111110] bg-[#111110] text-[#FAF9F6]"
-                        : "border-[#E5E2DC] bg-[#FAF9F6] text-[#4F4C47] hover:border-[#111110]"
-                    }`}
-                  >
-                    {g === "femme" ? "Femme" : "Homme"}
-                  </button>
-                ))}
+            <>
+              <div>
+                <label htmlFor="auth-firstname" className="field-label">
+                  Prénom <span className="text-[#8B2635]">*</span>
+                </label>
+                <input
+                  id="auth-firstname"
+                  type="text"
+                  required
+                  minLength={2}
+                  autoComplete="given-name"
+                  value={firstNameInput}
+                  onChange={(e) => setFirstNameInput(e.target.value)}
+                  placeholder="Ex. Youssef"
+                  className="field-input"
+                />
               </div>
-            </div>
+
+              <div>
+                <p className="field-label">
+                  Vous cherchez plutôt <span className="text-[#8B2635]">*</span>
+                </p>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {(["femme", "homme"] as const).map((g) => (
+                    <button
+                      key={g}
+                      type="button"
+                      aria-pressed={genderPreference === g}
+                      onClick={() => setGenderPreference(g)}
+                      className={`rounded-xl border py-2.5 text-xs font-medium capitalize transition-colors ${
+                        genderPreference === g
+                          ? "border-[#111110] bg-[#111110] text-[#FAF9F6]"
+                          : "border-[#E5E2DC] bg-[#FAF9F6] text-[#4F4C47] hover:border-[#111110]"
+                      }`}
+                    >
+                      {g === "femme" ? "Femme" : "Homme"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
           )}
 
           <div>

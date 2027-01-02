@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Heart, LogOut, Menu, Search, X } from "lucide-react";
+import { Bell, Heart, LogOut, Menu, Search, X } from "lucide-react";
 import { useFavorites } from "@/lib/favorites";
 import { useAuth } from "@/lib/use-auth";
 import { EDITORIAL_EASE } from "@/components/MotionPrimitives";
@@ -19,7 +19,7 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { count: favCount } = useFavorites();
-  const { user, firstName, signOut } = useAuth();
+  const { user, firstName, unreadNotifications, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -102,8 +102,28 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Actions droite : Favoris + Prénom (ou Connexion / Inscription) + Vendre */}
+          {/* Actions droite : Notifications + Favoris + Prénom (ou Connexion / Inscription) + Vendre */}
           <div className="flex items-center gap-2">
+            {user && (
+              <Link
+                href="/mon-compte#notifications"
+                onClick={() => setOpen(false)}
+                aria-label={
+                  unreadNotifications > 0
+                    ? `Notifications (${unreadNotifications} non lue${unreadNotifications > 1 ? "s" : ""})`
+                    : "Notifications"
+                }
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E2DC] bg-white text-[#111110] transition-colors hover:border-[#111110]"
+              >
+                <Bell className="h-4 w-4" strokeWidth={1.6} />
+                {unreadNotifications > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-[#FAF9F6]">
+                    {unreadNotifications > 9 ? "9+" : unreadNotifications}
+                  </span>
+                )}
+              </Link>
+            )}
+
             <Link
               href="/favoris"
               onClick={() => setOpen(false)}
@@ -146,11 +166,14 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E2DC] bg-white text-[#111110] transition-colors hover:border-[#111110] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111110]/20 lg:hidden"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E2DC] bg-white text-[#111110] transition-colors hover:border-[#111110] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111110]/20 lg:hidden"
               aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
               aria-expanded={open}
             >
               {open ? <X className="h-4 w-4" strokeWidth={1.6} /> : <Menu className="h-4 w-4" strokeWidth={1.6} />}
+              {!open && user && unreadNotifications > 0 && (
+                <span className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-[#DC2626] ring-2 ring-[#FAF9F6]" />
+              )}
             </button>
           </div>
         </div>
@@ -215,7 +238,7 @@ export function Navbar() {
               {user ? (
                 <>
                   <Link
-                    href="/mon-compte"
+                    href="/mon-compte#notifications"
                     onClick={() => setOpen(false)}
                     className="flex items-center justify-between rounded-2xl border border-[#E5E2DC] bg-white px-4 py-3.5 text-sm font-medium text-[#111110]"
                   >
@@ -230,6 +253,11 @@ export function Navbar() {
                         </span>
                       </span>
                     </span>
+                    {unreadNotifications > 0 && (
+                      <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#DC2626] px-1.5 text-[11px] font-semibold text-white">
+                        {unreadNotifications > 9 ? "9+" : unreadNotifications}
+                      </span>
+                    )}
                   </Link>
 
                   <div className="grid grid-cols-2 gap-3">

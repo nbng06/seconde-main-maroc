@@ -81,6 +81,8 @@ interface MyItem {
   condition: ConditionCode;
   city: string;
   image: string;
+  photoBrandTagUrl?: string;
+  photoCompositionTagUrl?: string;
   state: ListingState;
   moderationReason?: string | null;
   moderationNote?: string | null;
@@ -94,6 +96,22 @@ interface SellerNotification {
   is_read: boolean;
   created_at: string;
 }
+
+interface MySourcingItem {
+  id: string;
+  piece_description: string;
+  size_label: string;
+  budget_mad: number;
+  status: string;
+  created_at: string;
+}
+
+const SOURCING_STATUS_LABEL: Record<string, string> = {
+  new: "Nouvelle",
+  in_progress: "En recherche",
+  sourced: "Trouvée",
+  closed: "Clôturée",
+};
 
 const PREVIEW_ITEMS: MyItem[] = DEMO_LISTINGS.slice(0, 3).map((l) => ({
   id: l.id,
@@ -129,12 +147,18 @@ export default function MonComptePage() {
 
   const [items, setItems] = useState<MyItem[]>(PREVIEW_ITEMS);
   const [notifications, setNotifications] = useState<SellerNotification[]>([]);
+  const [mySourcing, setMySourcing] = useState<MySourcingItem[]>([]);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [editingItem, setEditingItem] = useState<MyItem | null>(null);
   const [editPhotoFiles, setEditPhotoFiles] = useState<{
     front: File | null;
     brand: File | null;
     composition: File | null;
+  }>({ front: null, brand: null, composition: null });
+  const [editPhotoPreviews, setEditPhotoPreviews] = useState<{
+    front: string | null;
+    brand: string | null;
+    composition: string | null;
   }>({ front: null, brand: null, composition: null });
   const [savingEdit, setSavingEdit] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
@@ -156,6 +180,7 @@ export default function MonComptePage() {
     if (!user) {
       setItems(PREVIEW_ITEMS);
       setNotifications([]);
+      setMySourcing([]);
       return;
     }
 
@@ -174,6 +199,8 @@ export default function MonComptePage() {
             condition: l.condition,
             city: l.city,
             image: l.photo_front_url,
+            photoBrandTagUrl: l.photo_brand_tag_url,
+            photoCompositionTagUrl: l.photo_composition_tag_url,
             state: l.status ?? "pending_review",
             moderationReason: l.moderation_reason ?? null,
             moderationNote: l.moderation_note ?? null,
@@ -198,6 +225,18 @@ export default function MonComptePage() {
             setNotifications(data as SellerNotification[]);
           }
         });
+
+      supabase
+        .from("sourcing_requests")
+        .select("id, piece_description, size_label, budget_mad, status, created_at")
+        .eq("requester_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(10)
+        .then(({ data }) => {
+          if (mounted && data) {
+            setMySourcing(data as MySourcingItem[]);
+          }
+        });
     }
 
     return () => {
@@ -215,6 +254,9 @@ export default function MonComptePage() {
       .update({ is_read: true })
       .eq("user_id", user.id)
       .eq("is_read", false);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("sahla:notifications-updated"));
+    }
   }
 
   useEffect(() => {
@@ -233,12 +275,17 @@ export default function MonComptePage() {
 
   useEffect(() => {
     if (!editingItem) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setEditingItem(null);
+      if (e.key === "Escape" && !savingEdit) setEditingItem(null);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [editingItem]);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [editingItem, savingEdit]);
 
   async function saveProfile(e: FormEvent) {
     e.preventDefault();
@@ -308,7 +355,17 @@ export default function MonComptePage() {
     }
   }
 
+  function clearEditPreviews() {
+    setEditPhotoPreviews((prev) => {
+      Object.values(prev).forEach((url) => {
+        if (url) URL.revokeObjectURL(url);
+      });
+      return { front: null, brand: null, composition: null };
+    });
+  }
+
   function openEditModal(item: MyItem) {
+    clearEditPreviews();
     setEditPhotoFiles({ front: null, brand: null, composition: null });
     setEditError(null);
     setEditingItem(item);
@@ -375,6 +432,11 @@ export default function MonComptePage() {
             ? {
                 ...updated,
                 image: photoPatch.photo_front_url ?? updated.image,
+                photoBrandTagUrl:
+                  photoPatch.photo_brand_tag_url ?? updated.photoBrandTagUrl,
+                photoCompositionTagUrl:
+                  photoPatch.photo_composition_tag_url ??
+                  updated.photoCompositionTagUrl,
                 state: isResubmit ? "pending_review" : updated.state,
               }
             : item
@@ -382,6 +444,7 @@ export default function MonComptePage() {
       );
       setEditingItem(null);
       setEditPhotoFiles({ front: null, brand: null, composition: null });
+      clearEditPreviews();
     } catch (err) {
       setEditError(
         err instanceof Error
@@ -698,11 +761,16 @@ export default function MonComptePage() {
 
       {/* Notifications */}
       {user && notifications.length > 0 && (
-        <section className="space-y-3">
-          <div className="flex items-baseline justify-between">
+        <section id="notifications" className="scroll-mt-24 space-y-3">
+          <div className="flex items-baseline justify-between gap-3">
             <h2 className="flex items-center gap-2 font-serif text-2xl text-[#111110]">
               <Bell className="h-5 w-5 text-[#66635E]" strokeWidth={1.6} />
               Notifications
+              {notifications.filter((n) => !n.is_read).length > 0 && (
+                <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#DC2626] px-1.5 font-sans text-[11px] font-semibold text-white">
+                  {notifications.filter((n) => !n.is_read).length}
+                </span>
+              )}
             </h2>
             {notifications.some((n) => !n.is_read) && (
               <button
@@ -723,7 +791,12 @@ export default function MonComptePage() {
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium text-[#111110]">{notif.title}</span>
+                  <span className="flex items-center gap-2 font-medium text-[#111110]">
+                    {!notif.is_read && (
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-[#DC2626]" />
+                    )}
+                    {notif.title}
+                  </span>
                   <span className="text-[11px] text-[#66635E]">
                     {new Intl.DateTimeFormat("fr-MA", {
                       day: "numeric",
@@ -952,6 +1025,45 @@ export default function MonComptePage() {
         )}
       </section>
 
+      {/* Mes demandes de sourcing */}
+      {user && mySourcing.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex items-baseline justify-between">
+            <h2 className="font-serif text-2xl text-[#111110]">
+              Mes demandes de sourcing
+            </h2>
+            <Link
+              href="/sourcing"
+              className="text-xs text-[#66635E] underline underline-offset-4 hover:text-[#111110]"
+            >
+              Nouvelle demande
+            </Link>
+          </div>
+          <div className="divide-y divide-[#E5E2DC] rounded-2xl border border-[#E5E2DC] bg-white">
+            {mySourcing.map((req) => (
+              <div
+                key={req.id}
+                className="flex flex-col gap-1.5 px-5 py-4 text-xs sm:flex-row sm:items-start sm:justify-between"
+              >
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="text-sm text-[#111110]">{req.piece_description}</p>
+                  <p className="text-[#66635E]">
+                    {req.size_label} · Budget : {formatMad(Number(req.budget_mad))} ·{" "}
+                    {new Intl.DateTimeFormat("fr-MA", {
+                      day: "numeric",
+                      month: "short",
+                    }).format(new Date(req.created_at))}
+                  </p>
+                </div>
+                <span className="w-fit shrink-0 rounded-full bg-[#EFECE6] px-2.5 py-0.5 text-[10px] font-medium text-[#111110]">
+                  {SOURCING_STATUS_LABEL[req.status] ?? req.status}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Modale de modification d'annonce */}
       {editingItem && (
         <div
@@ -962,8 +1074,10 @@ export default function MonComptePage() {
           onClick={() => !savingEdit && setEditingItem(null)}
         >
           <div
+            data-lenis-prevent
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E5E2DC] bg-white p-6 md:p-7"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-[#E5E2DC] bg-white p-6 md:p-7"
+            style={{ WebkitOverflowScrolling: "touch" }}
           >
             <div className="flex items-center justify-between">
               <h2 className="font-serif text-2xl text-[#111110]">
@@ -1002,7 +1116,7 @@ export default function MonComptePage() {
             >
               <div>
                 <label htmlFor="edit-brand" className="field-label">
-                  Marque
+                  Marque <span className="text-[#8B2635]">*</span>
                 </label>
                 <input
                   id="edit-brand"
@@ -1018,7 +1132,7 @@ export default function MonComptePage() {
 
               <div>
                 <label htmlFor="edit-price" className="field-label">
-                  Prix (MAD)
+                  Prix (MAD) <span className="text-[#8B2635]">*</span>
                 </label>
                 <input
                   id="edit-price"
@@ -1038,12 +1152,13 @@ export default function MonComptePage() {
 
               <div className="sm:col-span-2">
                 <label htmlFor="edit-title" className="field-label">
-                  Titre
+                  Titre <span className="text-[#8B2635]">*</span>
                 </label>
                 <input
                   id="edit-title"
                   type="text"
                   required
+                  minLength={5}
                   value={editingItem.title}
                   onChange={(e) =>
                     setEditingItem({ ...editingItem, title: e.target.value })
@@ -1055,12 +1170,13 @@ export default function MonComptePage() {
               {editingItem.state === "changes_requested" && (
                 <div className="sm:col-span-2">
                   <label htmlFor="edit-description" className="field-label">
-                    Description
+                    Description <span className="text-[#8B2635]">*</span>
                   </label>
                   <textarea
                     id="edit-description"
                     rows={3}
                     required
+                    minLength={15}
                     value={editingItem.description || ""}
                     onChange={(e) =>
                       setEditingItem({
@@ -1075,7 +1191,7 @@ export default function MonComptePage() {
 
               <div>
                 <label htmlFor="edit-size" className="field-label">
-                  Taille
+                  Taille <span className="text-[#8B2635]">*</span>
                 </label>
                 <input
                   id="edit-size"
@@ -1091,10 +1207,11 @@ export default function MonComptePage() {
 
               <div>
                 <label htmlFor="edit-condition" className="field-label">
-                  État
+                  État <span className="text-[#8B2635]">*</span>
                 </label>
                 <select
                   id="edit-condition"
+                  required
                   value={editingItem.condition}
                   onChange={(e) =>
                     setEditingItem({
@@ -1114,10 +1231,11 @@ export default function MonComptePage() {
 
               <div>
                 <label htmlFor="edit-city" className="field-label">
-                  Ville
+                  Ville <span className="text-[#8B2635]">*</span>
                 </label>
                 <select
                   id="edit-city"
+                  required
                   value={editingItem.city}
                   onChange={(e) =>
                     setEditingItem({ ...editingItem, city: e.target.value })
@@ -1161,32 +1279,85 @@ export default function MonComptePage() {
                   <div className="grid grid-cols-3 gap-2.5">
                     {(
                       [
-                        { key: "front", label: "Face" },
-                        { key: "brand", label: "Marque" },
-                        { key: "composition", label: "Composition" },
+                        {
+                          key: "front",
+                          label: "Face",
+                          current: editingItem.image,
+                        },
+                        {
+                          key: "brand",
+                          label: "Marque",
+                          current: editingItem.photoBrandTagUrl,
+                        },
+                        {
+                          key: "composition",
+                          label: "Composition",
+                          current: editingItem.photoCompositionTagUrl,
+                        },
                       ] as const
-                    ).map((slot) => (
-                      <label
-                        key={slot.key}
-                        className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[#C9C4BA] bg-[#FAF9F6] px-2 py-3 text-center text-[11px] text-[#4F4C47] transition-colors hover:border-[#111110]"
-                      >
-                        <Camera className="h-4 w-4 text-[#66635E]" strokeWidth={1.6} />
-                        <span>{editPhotoFiles[slot.key] ? "Sélectionnée" : slot.label}</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="sr-only"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0] ?? null;
-                            setEditPhotoFiles((prev) => ({
-                              ...prev,
-                              [slot.key]: file,
-                            }));
-                          }}
-                        />
-                      </label>
-                    ))}
+                    ).map((slot) => {
+                      const previewUrl =
+                        editPhotoPreviews[slot.key] ||
+                        (slot.current ? assetPath(slot.current) : null);
+                      const isReplaced = Boolean(editPhotoPreviews[slot.key]);
+                      return (
+                        <label
+                          key={slot.key}
+                          className={`group relative flex aspect-[3/4] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border transition-colors ${
+                            isReplaced
+                              ? "border-[#111110] bg-[#F2F0EB]"
+                              : "border-dashed border-[#C9C4BA] bg-[#FAF9F6] hover:border-[#111110]"
+                          }`}
+                        >
+                          {previewUrl ? (
+                            <img
+                              src={previewUrl}
+                              alt={`Aperçu ${slot.label}`}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <Camera className="h-4 w-4 text-[#66635E]" strokeWidth={1.6} />
+                          )}
+                          <span
+                            className={`absolute inset-x-1.5 bottom-1.5 flex items-center justify-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium backdrop-blur-xs ${
+                              isReplaced
+                                ? "bg-[#111110] text-[#FAF9F6]"
+                                : "bg-[#FAF9F6]/92 text-[#111110]"
+                            }`}
+                          >
+                            <Camera className="h-2.5 w-2.5 shrink-0" />
+                            <span className="truncate">
+                              {isReplaced ? "Nouvelle" : slot.label}
+                            </span>
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="sr-only"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0] ?? null;
+                              setEditPhotoFiles((prev) => ({
+                                ...prev,
+                                [slot.key]: file,
+                              }));
+                              setEditPhotoPreviews((prev) => {
+                                if (prev[slot.key]) {
+                                  URL.revokeObjectURL(prev[slot.key]!);
+                                }
+                                return {
+                                  ...prev,
+                                  [slot.key]: file ? URL.createObjectURL(file) : null,
+                                };
+                              });
+                            }}
+                          />
+                        </label>
+                      );
+                    })}
                   </div>
+                  <p className="mt-1.5 text-[11px] text-[#66635E]">
+                    Cliquez sur une photo pour la remplacer. L’aperçu se met à jour immédiatement.
+                  </p>
                 </div>
               )}
 
