@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { assetPath } from "@/lib/paths";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import { WhatsAppContactButton } from "@/components/WhatsAppContactButton";
 
 const DEFAULT_WHATSAPP =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/[^0-9]/g, "") ||
@@ -212,15 +213,16 @@ export function SourcingAvailableCarousel() {
               </p>
 
               <div className="mt-auto pt-4">
-                <a
+                <WhatsAppContactButton
                   href={buildPieceWhatsAppUrl(piece)}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  label="Demander le prix"
+                  lockedLabel="Se connecter pour demander le prix"
+                  promptTitle="Connectez-vous pour demander le prix"
+                  promptDescription="Créez un compte gratuitement ou connectez-vous pour recevoir les photos, mesures et le prix sur WhatsApp."
                   className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#111110] bg-[#111110] px-4 py-2 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-[#2A2927]"
-                >
-                  <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  Demander le prix
-                </a>
+                  lockedClassName="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#C9C4BA] bg-[#F2F0EB] px-4 py-2 text-xs font-medium text-[#4F4C47] transition-colors hover:border-[#111110] hover:text-[#111110]"
+                  iconClassName="h-3.5 w-3.5 shrink-0"
+                />
               </div>
             </div>
           </article>

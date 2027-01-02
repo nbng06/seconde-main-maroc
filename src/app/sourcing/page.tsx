@@ -1,6 +1,6 @@
-import { MessageCircle } from "lucide-react";
 import { SourcingForm } from "@/components/SourcingForm";
 import { SourcingAvailableCarousel } from "@/components/SourcingAvailableCarousel";
+import { WhatsAppContactButton } from "@/components/WhatsAppContactButton";
 import { assetPath } from "@/lib/paths";
 import { Reveal } from "@/components/MotionPrimitives";
 
@@ -45,15 +45,16 @@ export default function SourcingPage() {
             >
               Confier une recherche
             </a>
-            <a
+            <WhatsAppContactButton
               href={DIRECT_WA_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              label="Écrire sur WhatsApp"
+              lockedLabel="Se connecter pour écrire sur WhatsApp"
+              promptTitle="Connectez-vous pour nous écrire"
+              promptDescription="Créez un compte gratuitement ou connectez-vous pour nous confier votre recherche sur WhatsApp."
               className="inline-flex max-w-full items-center justify-center gap-2 rounded-full border border-[#FAF9F6]/45 px-5 py-2.5 text-center text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-[#FAF9F6]/12"
-            >
-              <MessageCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
-              Écrire sur WhatsApp
-            </a>
+              lockedClassName="inline-flex max-w-full items-center justify-center gap-2 rounded-full border border-[#FAF9F6]/45 bg-[#111110]/45 px-5 py-2.5 text-center text-xs font-medium text-[#FAF9F6]/90 transition-colors hover:bg-[#FAF9F6]/15"
+              iconClassName="h-3.5 w-3.5 shrink-0"
+            />
           </div>
         </div>
       </section>

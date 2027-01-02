@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, MessageCircle, User } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, User } from "lucide-react";
 import { DEMO_LISTINGS } from "@/data/demo-listings";
 import { CONDITION_MAP, formatMad } from "@/lib/taxonomy";
 import { buildListingWhatsAppUrl } from "@/lib/whatsapp";
 import { ListingGallery } from "@/components/ListingGallery";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { ReportListingButton } from "@/components/ReportListingButton";
+import { WhatsAppContactButton } from "@/components/WhatsAppContactButton";
 
 export function generateStaticParams() {
   return DEMO_LISTINGS.map((item) => ({ id: item.id }));
@@ -167,15 +168,15 @@ export default async function ListingDetailPage({
 
           {/* Actions principales : WhatsApp + Favori */}
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <a
+            <WhatsAppContactButton
               href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              label="Contacter le vendeur sur WhatsApp"
+              lockedLabel="Se connecter pour contacter le vendeur"
+              promptTitle="Connectez-vous pour contacter le vendeur"
+              promptDescription="Créez un compte gratuitement ou connectez-vous pour échanger avec le vendeur sur WhatsApp."
               className="btn-primary flex-1 py-3.5"
-            >
-              <MessageCircle className="h-4 w-4" strokeWidth={1.6} />
-              Contacter le vendeur sur WhatsApp
-            </a>
+              lockedClassName="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[#C9C4BA] bg-[#F2F0EB] px-5 py-3.5 text-center text-xs font-medium text-[#4F4C47] transition-colors hover:border-[#111110] hover:text-[#111110]"
+            />
             <FavoriteButton listingId={listing.id} />
           </div>
 

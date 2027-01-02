@@ -477,9 +477,11 @@ create index if not exists idx_sourcing_requests_status on public.sourcing_reque
 alter table public.sourcing_requests enable row level security;
 
 drop policy if exists "sourcing_requests_public_insert" on public.sourcing_requests;
-create policy "sourcing_requests_public_insert"
+drop policy if exists "sourcing_requests_auth_insert" on public.sourcing_requests;
+create policy "sourcing_requests_auth_insert"
   on public.sourcing_requests for insert
-  with check (true);
+  to authenticated
+  with check (auth.uid() = requester_id);
 
 drop policy if exists "sourcing_requests_read_own" on public.sourcing_requests;
 create policy "sourcing_requests_read_own"
@@ -530,7 +532,7 @@ grant select, insert, delete on public.favorites to authenticated;
 -- Formulaires publics (dépôt anonyme ou connecté, lecture privée sauf propres demandes de sourcing)
 grant insert on public.city_waitlist to anon, authenticated;
 grant insert on public.listing_reports to authenticated;
-grant insert on public.sourcing_requests to anon, authenticated;
+grant insert on public.sourcing_requests to authenticated;
 grant select on public.sourcing_requests to authenticated;
 
 -- ----------------------------------------------------------------------------

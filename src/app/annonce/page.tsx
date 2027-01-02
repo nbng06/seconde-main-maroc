@@ -3,13 +3,14 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, MessageCircle, User } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, User } from "lucide-react";
 import { CONDITION_MAP, formatMad } from "@/lib/taxonomy";
 import { buildListingWhatsAppUrl } from "@/lib/whatsapp";
 import { fetchPublicListingById } from "@/lib/listings-service";
 import { ListingGallery } from "@/components/ListingGallery";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { ReportListingButton } from "@/components/ReportListingButton";
+import { WhatsAppContactButton } from "@/components/WhatsAppContactButton";
 import { useAuth } from "@/lib/use-auth";
 import { trackUserEvent } from "@/lib/personalization";
 import type { ListingRecord } from "@/lib/types";
@@ -225,15 +226,13 @@ function LiveListingContent() {
           </div>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <a
+            <WhatsAppContactButton
               href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary min-h-[44px] max-w-full flex-1 px-5 py-3.5 text-center"
-            >
-              <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.6} />
-              <span>Contacter le vendeur sur WhatsApp</span>
-            </a>
+              label="Contacter le vendeur sur WhatsApp"
+              lockedLabel="Se connecter pour contacter le vendeur"
+              promptTitle="Connectez-vous pour contacter le vendeur"
+              promptDescription="Créez un compte gratuitement ou connectez-vous pour échanger avec le vendeur sur WhatsApp."
+            />
             <FavoriteButton listingId={listing.id} />
           </div>
 

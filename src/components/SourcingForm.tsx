@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { MessageCircle, CheckCircle2 } from "lucide-react";
+import { Lock, MessageCircle, CheckCircle2 } from "lucide-react";
 import { ALL_CITIES_MOROCCO } from "@/lib/taxonomy";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { useAuth } from "@/lib/use-auth";
@@ -30,7 +30,7 @@ const QUICK_TEMPLATES = [
 ];
 
 export function SourcingForm() {
-  const { user, profile, firstName } = useAuth();
+  const { user, profile, firstName, openAuthPrompt } = useAuth();
   const [name, setName] = useState("");
   const [city, setCity] = useState("Casablanca");
   const [request, setRequest] = useState("");
@@ -50,6 +50,15 @@ export function SourcingForm() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (!user) {
+      openAuthPrompt({
+        title: "Connectez-vous pour envoyer votre demande",
+        description:
+          "Créez un compte gratuitement ou connectez-vous pour confier une recherche sur mesure et la suivre dans votre espace.",
+      });
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -57,7 +66,7 @@ export function SourcingForm() {
       if (supabase) {
         const numericBudget = Number(budget.replace(/[^0-9]/g, "")) || 500;
         await supabase.from("sourcing_requests").insert({
-          requester_id: user?.id ?? null,
+          requester_id: user.id,
           full_name: name.trim(),
           whatsapp_number: profile?.phone_number || "via_whatsapp",
           city,
@@ -212,12 +221,35 @@ export function SourcingForm() {
 
       <div className="mt-6 flex flex-col items-start justify-between gap-4 border-t border-[#E5E2DC] pt-6 sm:flex-row sm:items-center">
         <p className="text-xs text-[#66635E]">
-          La suite de la recherche se passe directement sur WhatsApp.
+          {user
+            ? "La suite de la recherche se passe directement sur WhatsApp."
+            : "Un compte gratuit est requis pour envoyer votre demande et la suivre."}
         </p>
-        <button type="submit" disabled={submitting} className="btn-primary w-full sm:w-auto">
-          <MessageCircle className="h-4 w-4" strokeWidth={1.6} />
-          {submitting ? "Ouverture…" : "Envoyer sur WhatsApp"}
-        </button>
+        {user ? (
+          <button
+            type="submit"
+            disabled={submitting}
+            className="btn-primary w-full sm:w-auto"
+          >
+            <MessageCircle className="h-4 w-4" strokeWidth={1.6} />
+            {submitting ? "Ouverture…" : "Envoyer sur WhatsApp"}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() =>
+              openAuthPrompt({
+                title: "Connectez-vous pour envoyer votre demande",
+                description:
+                  "Créez un compte gratuitement ou connectez-vous pour confier une recherche sur mesure et la suivre dans votre espace.",
+              })
+            }
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#C9C4BA] bg-[#F2F0EB] px-6 py-3 text-xs font-medium text-[#4F4C47] transition-colors hover:border-[#111110] hover:text-[#111110] sm:w-auto"
+          >
+            <Lock className="h-4 w-4" strokeWidth={1.6} />
+            Se connecter pour envoyer
+          </button>
+        )}
       </div>
     </form>
   );
